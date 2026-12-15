@@ -1,0 +1,148 @@
+.wing{width:1.14em;height:1.14em;flex:none}
+.logo,.routeTop b,.shootBar span{display:inline-flex;align-items:center;gap:.19em;white-space:nowrap}
+.models svg{width:82px;height:42px}
+.models button{padding:2px 10px;gap:6px}
+.home .hint,footer small,.title small,.legal{color:var(--fg)}
+.home .hint{font-size:13px}
+.logo:hover{color:var(--fg)}
+:lang(ar) .home footer small{font-size:13px}
+@media(max-width:720px){.home footer small{font-size:11px}}
+@media(max-height:700px) and (min-width:721px) and (max-width:850px){.home .title{top:65px}}
+.legal{font-size:11px}
+.home .title small{font-size:12px}
+@media(min-width:1051px){
+.home .title{align-items:start;flex-direction:column;gap:19px;inset-inline-end:auto}
+.home .title .primary{min-width:190px}
+}
+@media(min-width:851px) and (max-width:1100px){.models svg{width:55px}.models button{padding:0 4px}}
+@media(max-width:720px){
+.home .models{width:98%}
+.models button{font-size:12px;gap:4px;padding:0}
+.models svg{width:clamp(43px,14vw,67px)}
+.home .title small{font-size:10px}
+}
+.garage .routeEntry button+button{background:var(--fg);color:var(--bg)}
+body:has(dialog.cargo[open]){overflow:hidden}
+dialog.cargo{inset:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;overscroll-behavior:contain}
+.packing{width:min(1260px,92%);margin:24px auto 50px}
+.packTitle,.bayHead,.scale,.steer,.utilities,.item,.pickBay{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.packTitle :is(h1,h2),.bayHead h2,.cargo p{margin:0}
+.packTitle h1{font-size:clamp(22px,2.2vw,34px)}
+.cargo p{font-size:13px;margin-block:6px}
+.cargo [role=status]{position:sticky;top:0;z-index:6;background:var(--bg);color:var(--red);min-height:25px;font-weight:700}
+.editPack,.dual{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:4vw}
+.pickBay button,.bayHead{border-bottom:2px solid var(--border);width:50%;padding:0;gap:12px;min-height:58px}
+.pickBay button[aria-pressed=true]{border-color:var(--red)}
+.pickBay svg,.bayHead svg{width:108px;height:52px}
+.pickBay button bdi:last-child,.bayHead>bdi{font:italic 700 22px 'Barlow Condensed'}
+.deck{background:radial-gradient(ellipse at center,#475961,#223038 68%,#111b22);padding:26px 6%;border-radius:10px;display:grid;place-items:center;margin-top:14px;overflow:hidden}
+.bay{width:calc(100% * var(--w) / 14);position:relative;aspect-ratio:var(--w) / var(--h);background-color:#172229;background-image:linear-gradient(#75848b60 1px,transparent 1px),linear-gradient(90deg,#75848b60 1px,transparent 1px);background-size:calc(100% / var(--w)) calc(100% / var(--h));box-shadow:0 0 0 3px #081317,0 0 0 6px #64747b,0 0 0 11px #10191f,0 0 0 12px #79878d,inset 0 0 22px #0009;border-radius:5px}
+.bay:before,.bay:after{content:"";position:absolute;bottom:-10px;width:13%;height:5px;background:#e14238;box-shadow:0 0 10px #fa2222;border-radius:4px;left:2%}
+.bay:after{left:auto;right:2%}
+.bay .bag{position:absolute;touch-action:none;cursor:grab;min-height:0;padding:0;display:grid;place-items:center;border-radius:12px;border:2px solid #142029;background:linear-gradient(155deg,#fff3,transparent 48%,#0004),repeating-linear-gradient(90deg,#0002 0 2px,#fff1 3px,transparent 5px 11px),var(--color);box-shadow:inset 0 2px 2px #ffffff70,inset 0 -5px 6px #0007,0 3px 5px #0007}
+.bag:before{content:"";position:absolute;inset:9% 12%;border-inline:clamp(4px,.6vw,9px) solid #111d23cc;box-shadow:1px 0 #fff5,-1px 0 #fff5}
+.bag:after{content:"";position:absolute;top:4%;height:5%;width:21%;background:#131c21;border:1px solid #fff6;border-radius:3px}
+.bag b,.item b{font:italic 700 20px 'Barlow Condensed';color:white;padding:3px 9px;background:#10171df0;border-radius:4px}
+.bag[aria-pressed=true],.bay button:focus-visible{outline:3px solid white;outline-offset:-4px;z-index:2}
+.bay .blocked{opacity:.65;outline:4px dashed #ff503e}
+.scale{font-size:13px;color:var(--sub);padding:12px 0;border-bottom:1px solid var(--border)}
+.steer{margin-top:10px;flex-wrap:wrap;gap:6px}
+.steer div{display:flex;gap:3px}
+.steer button{border:1px solid var(--border);border-radius:4px;min-width:44px;padding-inline:11px}
+.steer div button{font-size:19px}
+.inventory .packTitle{height:58px;border-bottom:2px solid var(--border)}
+.inventory .packTitle button{color:var(--red);padding:0}
+.item{border-bottom:1px solid var(--border);gap:0}
+.item button:first-child{flex:1;justify-content:start;padding:12px 8px;text-align:start;gap:10px}
+.item button[aria-pressed=true]{box-shadow:inset 0 -2px var(--red);background:#849aa114}
+.item small{display:block;font-size:13px;margin-inline-start:auto}
+.item button+button{font-size:23px;width:44px}
+.utilities{justify-content:start;border-top:1px solid var(--border);margin-top:24px}
+.utilities button{padding-inline:6px}
+.dual{grid-template-columns:1fr 1fr;gap:3vw}
+.bayHead{width:100%}
+.dual .deck{aspect-ratio:1.5;padding:0 8%}
+@media(max-width:1050px){.dual .deck{aspect-ratio:1.39}}
+.dual strong{display:block;margin:10px 0 20px;color:var(--red)}
+@media(max-width:1000px){
+.pickBay svg{width:65px}
+.pickBay button{gap:5px}
+.steer strong{width:100%;margin-block:6px}
+}
+@media(max-width:850px){
+.editPack{grid-template-columns:1fr}
+.packing{max-width:690px;margin-block:14px}
+.dual{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+.cargo .packTitle .primary{font-size:12px;min-height:42px;padding:0 9px;white-space:nowrap}
+.cargo h1{font-size:19px}
+.cargo p{font-size:12px;line-height:1.55}
+.cargo [role=status]{font-size:12px;min-height:20px}
+.pickBay button{font-size:11px;gap:4px;min-height:44px}
+.pickBay svg{width:47px;height:38px}
+.pickBay button bdi:last-child{font-size:16px}
+.deck{margin-top:10px;padding-block:19px}
+.bay .bag{border-radius:7px;border-width:1px}
+.bag b{font-size:15px;padding:1px 5px}
+.scale,.utilities button{font-size:12px}
+.steer{gap:4px}
+.steer button{padding-inline:7px;font-size:12px}
+.steer div button{padding:0;min-width:40px}
+.steer div{gap:2px}
+.utilities{gap:2px;flex-wrap:wrap}
+.inventory .packTitle{height:47px}
+.cargo h2{font-size:17px}
+.bayHead svg{width:80px}
+.cargo .routeTop button{padding-inline:3px}
+}
+
+.cargo[lang=ar]{font-family:Cairo,Arial,sans-serif}
+.packTools,.packEnd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
+.packTools button{padding-inline:10px;border:1px solid var(--border);border-radius:4px}
+.bag.pinned{cursor:default}
+.bag.pinned b:before{content:'◆ ';color:#67f1db}
+.bay .bag.relocated{outline:3px dashed #f3feff;outline-offset:-5px}
+.planPack{border-block:1px solid var(--border);margin-bottom:22px;padding:12px 0 20px}
+.planPack>.packTitle h2{font-size:24px}
+.packViews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:12px}
+.packViews .packTitle bdi{font:italic 700 28px 'Barlow Condensed'}
+.packViews>div+div .packTitle{color:var(--b,#007479)}
+.dark .packViews>div+div .packTitle{color:#62e0cc}
+.packViews .scale{display:none}.packViews .bag{cursor:default}
+.planPack ul{padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.planPack li{display:flex;align-items:center;gap:8px;font-size:14px}
+.planPack li b{display:grid;place-items:center;padding:4px 7px;color:white;border-radius:4px}
+.planPack li bdi{color:var(--sub)}
+@media(max-width:700px){
+.packViews{grid-template-columns:1fr;gap:4px;margin-top:0}
+.packViews .deck{margin-top:4px;padding-block:16px}
+.packViews .packTitle bdi{font-size:20px}
+.planPack>.packTitle h2{font-size:17px}
+.planPack{padding:0 0 10px}
+.packTools{gap:4px}.packTools button{padding-inline:6px;font-size:12px}
+.planPack ul{gap:5px;margin:5px 0}
+.planPack li{width:100%;font-size:12px}
+.planPack li bdi{margin-inline-start:auto}
+.packEnd{margin-top:0;gap:0}.packEnd button{width:100%}
+.cargo [role=status]:empty{min-height:0}
+}
+
+.planPack>.packTitle>div{display:flex}
+.planPack>.packTitle button{padding-inline:9px}
+.planPack .deck{margin-top:6px}
+.planPack .packViews>div+div .bag.relocated{outline-color:#84ffdc;outline-style:solid}
+.planPack .packViews>div+div .deck{box-shadow:0 0 0 2px #17887d}
+.planPack .bag{touch-action:pan-y;cursor:default}
+@media(max-width:700px){
+.reviewPack>.packTitle{display:none}
+.reviewPack{margin-top:4px}
+.reviewPack>.planPack>.packTitle{gap:4px}
+.reviewPack>.planPack>.packTitle button{padding-inline:7px;font-size:12px}
+.reviewPack .packViews .deck{padding-inline:10%;margin-top:2px}
+.reviewPack .packViews p{margin:3px 0}
+.reviewPack .planPack>.packTitle h2{font-size:15px}
+.reviewPack .planPack li{line-height:1.35}
+.reviewPack .planPack .packEnd p{margin-block:3px}
+}
+

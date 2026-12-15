@@ -1,0 +1,265 @@
+.routeEntry{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin:20px 0 12px}
+.routeEntry button{background:#cb1b15;color:white;padding-inline:20px}
+.routeEntry button:hover{background:#ae1712;color:white}
+@media(min-width:760px){.routeEntry:has(+.actions){margin-bottom:-56px;max-width:65%;position:relative}}
+body:has(.trip[open]){overflow:hidden}
+dialog.trip{inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;padding:0;overscroll-behavior:contain;background:var(--bg);color:var(--fg);--a:var(--red);--b:#006e7b}
+.dark dialog.trip{--b:#62d6db}
+.trip *{box-sizing:border-box}
+.routeTop{display:grid;grid-template-columns:1fr auto 1fr;border-bottom:1px solid var(--border);padding:10px 4vw;align-items:center}
+.routeTop button:first-child{justify-self:start;padding-inline:0}
+.routeTop button:last-child{justify-self:end}
+.routeTop b{font:italic 700 29px 'Barlow Condensed',Arial;letter-spacing:.045em}
+.routeBody{width:min(92%,1320px);margin:24px auto 60px}
+.routeTitle,.routeView .row,.routeSettings .row,.identity,.routeLinks,.chartLegend,.carReadout,.totals{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.routeTitle h1{font-size:32px;margin:0}
+.trip p{font-size:13px;margin:0;color:var(--sub);line-height:1.65}
+.routeMessage:not(:empty){padding:8px 12px;background:var(--fg);color:var(--bg);margin-top:10px}
+.routeGrid{display:grid;grid-template-columns:minmax(296px,28%) minmax(0,1fr);gap:3vw;margin-top:18px}
+.trip h2{font-size:17px;margin:0}
+.routeSettings{padding-inline-end:2.2vw;border-inline-end:1px solid var(--border)}
+.routeSettings .row button,.identity button{font-size:13px;padding-inline:6px}
+.routeChoices{display:grid;gap:7px;margin:6px 0 14px}
+.routeChoices button{justify-content:flex-start;gap:13px;min-height:52px;border:1px solid var(--border);border-radius:4px}
+.routeChoices button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--red);border-color:var(--red)}
+.routeChoices span{font:italic 700 20px 'Barlow Condensed'}
+.routeChoices small{margin-inline-start:auto}
+.tripInput{display:grid;grid-template-columns:1fr auto;align-items:center;padding-top:10px}
+.tripInput output,#position{font-variant-numeric:tabular-nums;font-size:16px}
+.tripInput input{grid-column:1/-1;margin:0;padding:0;width:100%;accent-color:var(--red)}
+.carSelect{display:grid;gap:8px;margin:6px 0 15px}
+.carSelect label{display:flex;align-items:center;gap:9px;min-width:0}
+.carSelect select{flex:1;min-width:0;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:3px;font:inherit;padding:0 7px;height:44px}
+.routeLinks{border-top:1px solid var(--border);margin-top:18px}
+.routeLinks button{padding-inline:0;font-size:13px}
+.landscape{height:clamp(196px,25vh,275px);position:relative;overflow:hidden;border-radius:4px;color:white}
+.landscape canvas{position:absolute;inset:0;width:100%;height:100%}
+.landscape div,.landscape small{position:absolute;top:13px;background:#07151cde;border-radius:2px;padding:7px 12px;line-height:1.5;color:white}
+.landscape div{left:14px}.landscape small{right:14px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;gap:22px}
+.metrics article{border-top:3px solid var(--a);min-width:0}
+.metrics article+article{border-color:var(--b)}
+.badge0,.badge1{display:inline-grid;place-items:center;min-width:24px;height:24px;color:white;background:#cb1b15;border-radius:3px;font:700 13px Arial}
+.badge1{background:#006e7b}
+.identity strong{margin-inline-end:auto;font-size:16px}
+.carReadout>div:first-child{width:56%;max-width:202px}
+.carReadout svg,.carReadout img{display:block;width:100%;height:auto}
+.carReadout>div+div{text-align:end}
+.carReadout bdi{display:block;font:italic 700 40px 'Barlow Condensed',Arial;color:var(--a)}
+[dir=rtl] .carReadout bdi{font:600 26px Cairo,Arial}
+.metrics article+article .carReadout bdi{color:var(--b)}
+.totals{padding-block:10px 14px;border-bottom:1px solid var(--border);color:var(--sub);font-size:12px}
+.totals bdi{display:block;color:var(--fg);font-size:16px;margin-top:4px}
+.curveBox{margin-top:18px}
+.chart{position:relative;height:135px;margin:10px 8px 0;background:transparent}
+.chart input,.trace{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+.trace0{stroke:var(--a)}.trace1{stroke:var(--b);stroke-dasharray:9 4}
+.chart input{appearance:none;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.chart input::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+.chart:focus-within,.trip select:focus-visible,.trip input:focus-visible,.trip summary:focus-visible{outline:2px solid #1686ab;outline-offset:3px}
+.probe{position:absolute;height:100%;top:0;width:2px;background:var(--fg);transform:translateX(-50%)}
+.dotTrip{position:absolute;transform:translate(-50%,-50%);min-width:13px;height:13px;border-radius:50%;border:2px solid var(--bg)}
+.dotTrip[hidden]{display:none}
+.chartLegend{font-size:12px;color:var(--sub);margin-block:8px}
+.difference{text-align:center;padding:12px;background:var(--fg);color:var(--bg);border-radius:3px}
+.tripDetail{margin-top:26px;border-top:1px solid var(--border);padding-top:20px}
+.stopList>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.stopList button{font-size:13px;border:1px solid var(--border);border-radius:4px;direction:ltr;min-height:44px}
+.stopList strong{margin-inline-start:auto}
+.trip summary{cursor:pointer;min-height:44px;line-height:44px}
+.trip .math{max-width:85ch}
+@media(max-width:1000px){
+ .routeBody{width:94%}.routeGrid{grid-template-columns:minmax(0,1fr);gap:16px}
+ .routeSettings{border:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+ .routeSettings .row:first-child,.routeChoices,.ranges{grid-column:1/-1}
+ .routeChoices,.ranges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:0}
+ .routeLinks{grid-column:2;grid-row:4;margin:0;border:0}.carSelect{grid-column:1/-1;grid-template-columns:1fr 1fr}
+ .routeSettings p{grid-column:1/-1}.tripInput{min-width:0}
+ .routeTitle h1{font-size:25px}.routeTitle p{max-width:56%}
+}
+@media(max-width:680px){
+ .routeTop{padding:7px 4%}.routeTop button{font-size:12px}.routeTop button:last-child{padding-inline:9px}.routeTop b{font-size:22px}
+ .routeBody{margin:14px auto 36px;width:92%}.routeTitle{display:block}.routeTitle h1{font-size:23px}
+ .routeTitle p,.trip p{font-size:12px;max-width:none}.routeGrid{margin-top:4px;gap:9px}
+ .routeSettings{gap:0 8px}.routeSettings h2{font-size:14px}
+ .routeChoices,.ranges{gap:6px}
+ .routeChoices button{padding:6px 1px;flex-direction:column;gap:2px;font-size:12px}
+ .routeChoices span{display:none}.routeChoices small{font-size:11px!important;margin:0}
+ .tripInput{font-size:11px;display:block}.tripInput output{display:block;font-size:15px;margin-top:4px}
+ .tripInput input{display:block;min-height:36px}
+ .routeLinks button,.routeSettings .row button{font-size:11px;padding:0}.routeLinks{gap:2px}
+ .carSelect{margin:0 0 6px;gap:6px}.carSelect label{gap:4px}.carSelect select{font-size:12px;padding:0 3px}
+ .landscape{height:146px}.landscape div,.landscape small{top:6px;padding:4px 7px;font-size:11px!important}.landscape div{left:6px}.landscape small{right:6px}
+ .metrics{gap:12px;margin-top:10px}.identity{gap:4px}.identity strong{font-size:13px}.identity button{font-size:11px;padding:0}
+ .badge0,.badge1{min-width:20px;height:20px;font-size:11px}.dotTrip{min-width:12px;height:12px}
+ .carReadout{gap:1px}.carReadout>div:first-child{width:54%}.carReadout bdi{font-size:23px}
+ [dir=rtl] .carReadout bdi{font-size:17px}.carReadout small{font-size:10px!important}
+ .totals{font-size:10px;gap:3px;align-items:start}.totals bdi{font-size:12px}
+ .curveBox{margin-top:10px}.curveBox h2,#position,.tripDetail h2{font-size:14px}.chart{height:104px}
+ .difference,.stopList>div,.stopList button{font-size:12px}.stopList button{padding-inline:8px}.chartLegend{font-size:11px}
+ .routeEntry{gap:8px}.routeEntry button{width:100%}
+}
+
+
+.chart{margin-left:41px;margin-right:9px;height:123px}
+.yTicks,.xTicks{display:flex;position:absolute;justify-content:space-between;color:var(--sub);font-size:11px;font-variant-numeric:tabular-nums}
+.yTicks{flex-direction:column;inset:-1px auto -1px -41px;width:35px;text-align:right}
+.xTicks{position:static;margin:1px 7px 0 41px}
+.chartLegend{margin-block:7px}
+.trip .unavailable{font:600 14px Cairo,Arial;line-height:1.4;color:var(--sub)}
+.tripDetail>p{margin-top:6px}
+.stopList{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.stopList>div{display:grid;grid-template-columns:auto 1fr;gap:5px;align-content:start}
+.stopList strong{grid-row:1;grid-column:2;font-size:14px}
+.stopList button,.stopList>div>span{grid-column:1/-1}
+.stopList>div>span{padding-block:12px}
+.stopList button{direction:inherit;display:grid;grid-template-columns:1fr 1.4fr 1fr;text-align:start;background:var(--bg);gap:6px}
+.stopList button bdi:nth-child(2){text-align:center;color:var(--sub)}
+.stopList button bdi:last-child{text-align:end}
+.stopList button:hover{border-color:var(--red)}
+.routeSettings .row h2{font-size:16px}
+.trip[dir=rtl]{line-height:1.5}
+.trip[dir=rtl] .routeTitle h1{font-size:28px}
+.trip[dir=rtl] .totals{padding-block:6px}
+.trip[dir=rtl] .routeBody{margin-top:14px}
+.trip[dir=rtl] .carReadout bdi{line-height:1.32}
+@media(max-width:1000px){
+ .routeLinks{justify-content:end;gap:20px}
+ .carSelect{margin-bottom:4px}
+}
+@media(max-width:680px){
+ .chart{height:104px;margin-left:33px}.xTicks{margin-left:33px}
+ .yTicks{left:-34px;width:29px;font-size:10px}
+ .trip[dir=rtl] .routeTitle h1{font-size:22px}
+ .trip .routeSettings .row h2{font-size:13px}
+ .routeSettings .row button,.routeLinks button{font-size:11px}
+ .routeLinks{gap:9px}
+ .routeSettings{column-gap:14px}
+ .routeSettings .row:nth-of-type(4){justify-content:start}
+ .routeSettings .row:nth-of-type(4) button{padding-inline:4px}
+ .trip .unavailable{font-size:12px}
+ .stopList{gap:10px}.stopList button{display:flex;flex-wrap:wrap;gap:3px;justify-content:space-between;padding:6px 7px}
+ .stopList button bdi:nth-child(2){order:3;width:100%;text-align:center}
+ .stopList strong{font-size:11px}
+ .trip[dir=rtl] .carReadout bdi{font-size:16px}
+ .trip[dir=rtl] .carReadout bdi.unavailable{font-size:12px}
+ .tripInput input{min-height:44px}
+ .trip .routeView .landscape{height:138px}
+ .trip .routeView .landscape div,.trip .routeView .landscape small{font-size:10px!important;padding:2px 6px}
+ .trip .identity{padding-block:0}
+ .trip .metrics{gap:10px}
+ .trip .totals bdi{font-size:11px}
+ .trip .metrics article{min-width:0}
+ .trip .identity strong{white-space:nowrap}
+ .trip .routeView .totals{gap:2px}
+ .trip .difference{line-height:1.6}
+}
+
+
+.firstLeg{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:7px;font-size:14px}
+@media(min-width:1001px){
+ .landscape{height:clamp(176px,22vh,250px)}
+ .trip[dir=rtl] .routeGrid{margin-top:10px}
+ .trip[dir=rtl] .routeTitle h1{line-height:1.4}
+ .trip[dir=rtl] .carReadout>div:first-child{max-width:170px}
+}
+@media(max-width:680px){
+ .firstLeg{font-size:12px}.firstLeg small{font-size:10px!important}
+ .routeTitle p{font-size:11px}.trip .metrics .identity button{min-width:40px}
+ .trip .routeSettings .row:nth-of-type(4){gap:7px}
+ .trip .chartLegend{font-size:10px}
+ .trip .stopList button bdi{font-size:11px}
+}
+
+
+.routeNav,.siteActions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.routeNav{margin-top:10px}
+.routeNav button{padding:0 12px;font-size:13px}
+.outages{margin-top:12px}
+.outages .row>bdi{color:var(--sub)}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:5px;margin-top:8px}
+.sites .site{padding:5px 2px;gap:1px;flex-direction:column;font-size:15px;font-variant-numeric:tabular-nums;border:1px solid var(--border);border-radius:4px}
+.site span{font-size:11px;color:var(--sub)}
+.sites .usedA,.sites .usedB,.sites .usedAB{box-shadow:inset 0 3px var(--a)}
+.sites .usedB{box-shadow:inset 0 3px var(--b)}
+.sites .usedAB{box-shadow:inset 0 3px var(--a),inset 0 -3px var(--b)}
+.sites .shut,.sites .shut span{background:#202931;color:#ffac78;border-color:#202931}
+.siteActions button{font-size:13px;padding-inline:6px}
+.siteActions button:last-child{color:var(--b)}
+.impact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+.impact:not(:empty){border-top:1px solid var(--border);padding-top:7px}
+.impact p{grid-column:1/-1}
+.impact article{font-size:13px;line-height:1.6}
+.impact strong{display:flex;gap:7px;align-items:center;margin:5px 0;font-size:16px}
+.impact span{color:var(--sub)}
+.trip .rescue{border-bottom:2px solid var(--b);color:var(--b);padding:0}
+@media(max-width:680px){
+.sites{grid-template-columns:repeat(4,minmax(0,1fr))}
+.impact{column-gap:12px}.impact article,.siteActions button{font-size:12px}
+.impact strong{font-size:13px;gap:4px}
+.routeNav button,.routeNav .toggle{min-height:44px}
+.trip .routeView .outages h2{font-size:16px}
+}
+.impact article small{display:block;font-size:12px;color:var(--sub)}
+.closedCount{font-size:13px}
+.trip .impact article>div{margin-top:4px}
+.trip .rescue{background:var(--fg);color:var(--bg);padding-inline:12px;border:0;border-radius:4px}
+.trip .rescue:hover{background:#006e7b;color:white}
+.trip .site:focus-visible{outline-offset:1px}
+
+
+.sharedPlan:not(:empty){background:#10222c;color:#fff;margin:10px 0 16px;padding:18px 22px;border-radius:6px;line-height:1.5}
+.sharedPlan h2{font-size:22px;line-height:1.35;margin-block:6px}
+.sharedPlan p{color:#e1eef3;margin:6px 0}
+.planLabel,.planFoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.planLabel{font-size:12px;color:#71f3d8;letter-spacing:.08em}
+.planSites{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.planSites b{font-size:13px;background:#20454e;color:#86ffe9;padding:5px 10px;border-radius:3px}
+.planGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:10px 0}
+.planGrid article{border-top:1px solid #455761;padding-top:10px}
+.leg{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;font-size:13px;color:#c6d4dc;margin:7px 0}
+.leg strong{text-align:end;color:#fff}.leg div{grid-column:1/-1}
+.leg:last-child strong{color:#71f3d8}
+.planFoot{font-size:13px;color:#d1e0e6}
+.planFoot button{background:#71f3d8;color:#082c30;border-radius:4px;flex-shrink:0}
+.planFoot button:hover{background:#fff}
+.sites .suggested.shut,.sites .suggested.shut span{background:#a2f5e4;color:#0e3533;border-color:#157465}
+@media(max-width:680px){
+.sharedPlan:not(:empty){padding:12px}
+.sharedPlan h2{font-size:18px}.planGrid{gap:12px}
+.planSites b{font-size:12px;padding:4px 7px}
+.leg{display:block;font-size:12px}.leg strong{display:block;font-size:14px}
+.planFoot,.planLabel{font-size:12px}.planFoot button{padding-inline:10px}
+}
+.planSites b{white-space:nowrap}.leg div bdi{unicode-bidi:isolate}
+@media(max-width:680px){
+ .trip .landscape:has(~.sharedPlan .planSites b:nth-child(6)){height:196px}
+ .planSites{gap:4px}.planSites b{padding:4px 6px}
+ .leg div bdi{display:block}.leg strong{text-align:start}
+}
+
+.routeNav .lastLink,.lastPanel button{color:var(--a);min-height:44px}
+.trip .lastPanel .openLast{width:100%;background:var(--fg);color:var(--bg);margin-top:6px}
+.lastPanel:has(.lastGrid){margin-block:12px 22px}
+.lastGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:12px 0}
+.lastGrid article{--tone:var(--a);border-top:3px solid var(--tone);padding-top:5px}
+.lastGrid article+article{--tone:var(--b)}
+.lastName,.lastGrid .lastSaving{display:flex;align-items:center;gap:8px}
+.lastPanel button,.lastName button{padding:0 3px;font-size:13px}
+.lastName button{margin-inline-start:auto;color:var(--tone)}
+.lastBars{height:9px;background:linear-gradient(to right,var(--fg) var(--in),var(--tone) var(--in) var(--out),var(--border) var(--out) 80%,transparent 80%);outline:1px solid var(--border)}
+.lastValues{display:grid;grid-template-columns:1.6fr 1fr 1fr;font-size:14px;font-variant-numeric:tabular-nums;margin:8px 0;row-gap:6px}
+.lastValues bdi{text-align:center}
+.lastValues bdi:nth-child(3n){color:var(--tone);font-weight:bold}
+.lastValues :nth-child(-n+3){font-size:12px;color:var(--sub)}
+.lastGrid .lastSaving{justify-content:space-between;border-top:1px solid var(--border);padding-top:9px;font-size:13px;flex-wrap:wrap}
+.lastGrid .lastSaving strong{color:var(--tone);font-size:17px}
+@media(max-width:680px){
+ .lastGrid{grid-template-columns:1fr;gap:12px}
+ .lastValues{row-gap:2px;font-size:13px}
+ .trip .lastPanel p,.lastGrid .lastSaving{font-size:12px}
+ .routeNav button,.routeNav .toggle{padding-inline:5px;font-size:12px}
+ .trip .lastPanel h2{font-size:15px}
+ .lastPanel:has(.lastGrid){margin-top:2px}
+ .lastGrid article{padding-top:0}
+}

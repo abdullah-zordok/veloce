@@ -1,0 +1,47 @@
+.blend{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);gap:5vw;max-width:1310px;margin:32px auto;padding:0 4vw;align-items:start}
+.trial{position:sticky;top:12px;background:var(--bg);z-index:2}
+.blend .row{border-bottom:1px solid var(--border)}
+.blend .row strong{letter-spacing:2px;color:var(--sub)}
+.blend h1{font:italic 700 clamp(44px,5vw,82px)/1 'Barlow Condensed';text-transform:uppercase;margin:24px 0 0}
+[dir=rtl] .blend h1{font:600 clamp(32px,4vw,64px)/1.4 Cairo}
+.trial .preview{aspect-ratio:1.8}
+.mixTools,.mixPrice{display:flex;align-items:center;justify-content:center;gap:10px}
+.mixTools button{border:1px solid var(--border);border-radius:4px}
+.mixPrice{justify-content:space-between;margin-top:26px;border-block:1px solid var(--border);padding:18px 0;color:var(--sub)}
+.mixPrice strong{display:block;font-size:24px;color:var(--fg);margin-top:4px}
+.donor h2{margin:24px 0 8px;font-size:25px}
+.donor p{color:var(--sub);margin:0 0 12px}
+.donor .toggle{margin-bottom:14px}
+.mixLine{display:grid;grid-template-columns:28px minmax(0,1fr) auto;padding:12px 8px;width:100%;gap:12px;text-align:start;border-top:1px solid var(--border);line-height:1.5}
+.mixLine i{display:grid;place-items:center;aspect-ratio:1;font-style:normal;border-radius:50%;border:1px solid var(--border)}
+.mixLine[aria-pressed=true]{background:#e4332110;box-shadow:inset 3px 0 var(--red)}
+.mixLine[aria-pressed=true] i{background:#bf1911;color:white}
+.mixLine small{display:block;font-size:12px;color:var(--sub);letter-spacing:0}
+.mixLine .optionDelta bdi{white-space:nowrap}
+.mixLine .optionDelta{font-style:normal;font-size:13px;max-width:122px;text-align:end}
+.mixLine:disabled{opacity:1;color:var(--sub)}
+@media(max-width:930px){
+.blend{display:block;margin:10px auto;max-width:690px}
+.trial{top:0}.trial .preview{height:28vh;width:100%;aspect-ratio:auto}
+.blend h1,.blend[dir] h1,[dir=rtl] .blend h1{font-size:30px;margin:8px 0 0}
+.mixPrice{margin-top:10px;padding:10px 0;font-size:12px}
+.mixPrice strong{font-size:18px}
+.mixTools button,.mixPrice .primary{font-size:13px;padding:0 10px}
+.mixLine{scroll-margin-top:calc(28vh + 230px)}
+.donor h2{font-size:21px;margin-top:12px}
+}
+@media(max-height:660px){.trial{position:static}.trial .preview{height:auto;aspect-ratio:1.8}}
+@media(max-width:930px){
+.trial .preview{height:auto;aspect-ratio:1.9;max-height:250px}
+.donor{display:grid;grid-template-columns:1fr auto;align-items:center}
+.donor>*{grid-column:1/-1}
+.donor h2{grid-column:1;margin:8px 0;font-size:17px}
+.donor .toggle{grid-column:2;grid-row:2;font-size:12px;padding:0 7px;margin:6px 0}
+.donor .safety{font-size:12px;margin-bottom:8px}
+.mixLine{scroll-margin-top:min(470px,calc(53vw + 210px))}
+}
+@media(max-width:480px){
+.blend h1,[dir=rtl] .blend h1{font-size:24px}
+.mixLine{padding:8px 4px;gap:8px}
+.mixPrice strong{font-size:16px}
+}

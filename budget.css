@@ -1,0 +1,80 @@
+button.price{display:block;padding:0;text-align:start;line-height:1.15}
+button.price small{color:var(--red);font-size:14px}
+.costReview button:not(.price){padding-inline:8px}
+body:has(.budget[open]){overflow:hidden}
+dialog.budget{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;overscroll-behavior:contain}
+.budget header{gap:16px;justify-content:end}
+.budget .logo{display:flex;align-items:center;margin-right:auto}
+.budget[dir=rtl] .logo{margin-left:auto;margin-right:0}
+.budget[lang=ar]{font-family:Cairo,Arial,sans-serif}
+.budget main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(352px,1fr);gap:5vw;max-width:1480px;padding:4vh 5vw;margin:auto;align-items:start}
+.costHeading,.costFigures,.costOptions button,.capBox{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.costHeading bdi{letter-spacing:2px;font-size:18px}
+.costHeading h1{font-size:36px;margin:0}
+.costHeading label,.costPanel h2{font-size:19px}
+.costHeading button{font-size:14px;color:var(--red);padding-inline:4px}
+.costView{position:sticky;top:16px}
+.costStage{position:relative;aspect-ratio:1.82;overflow:hidden;background:linear-gradient(var(--bg) 20%,var(--floor) 68%,var(--bg))}
+.costStage canvas,.costStage svg{position:static;display:block;width:100%;height:100%}
+.costViews{display:flex;gap:6px;justify-content:center;margin-bottom:22px}
+.costViews button,.costOptions button>span:last-child{border:1px solid var(--border);border-radius:4px}
+.costViews button[aria-pressed=true],.costOptions button[aria-pressed=true]:enabled>span:last-child{background:var(--fg);color:var(--bg)}
+.costViews button:disabled{opacity:1}
+.costViews button:disabled:not([aria-pressed=true]){color:var(--sub)}
+.costFigures{padding-block:20px;border-block:1px solid var(--border)}
+.costFigures small,.costOptions small{display:block;color:var(--sub);font-size:13px}
+.costFigures bdi{display:block;font-size:clamp(21px,2vw,32px);font-variant-numeric:tabular-nums;margin-top:4px}
+.costFigures div:last-child{color:#00685c}
+.dark .costFigures div:last-child,.dark .costNew{color:#63f1db}
+.budget p{margin:8px 0;color:var(--sub);font-size:13px;line-height:1.6}
+.budget #costNote.over,.costFigures.over div:last-child{color:var(--red)}
+.capBox{border:1px solid var(--border);border-radius:4px;font-size:25px;padding-inline:14px;margin-top:6px}
+.capBox:focus-within{outline:2px solid var(--fg)}
+.capBox input{border:0;width:100%;font-size:25px;outline:none;min-height:54px;cursor:text;padding:0;min-width:0}
+.costPanel h2{margin:18px 0 0}
+.costOptions button{width:100%;padding:10px 0;border-top:1px solid var(--border);text-align:start;line-height:1.55}
+.costOptions button>span:last-child{padding:7px 10px;font-size:13px;flex-shrink:0;max-width:42%}
+.costOptions button:disabled{opacity:1;color:var(--sub)}
+.costOptions strong,.costNew{display:block;font-size:15px}
+.costNew{color:#00685c}
+.limitEnd .primary{width:100%;margin-top:12px}
+@media(max-width:880px){
+.budget main{display:block;max-width:670px;padding:12px 4vw 30px}
+.budget header{height:55px;gap:4px;flex-wrap:nowrap}
+.budget header button{padding-inline:8px}
+.costView{position:static}
+.costHeading h1{font-size:23px}.costHeading bdi{font-size:14px}
+.costStage{aspect-ratio:2.3}
+.costFigures{padding-block:9px}
+.costFigures bdi{font-size:19px}
+.costViews{gap:4px;margin-bottom:10px}
+.costViews button{font-size:13px;padding-inline:8px;flex:1}
+.budget p{font-size:12px;margin:5px 0}
+.costHeading label,.costPanel h2{font-size:16px}.costPanel h2{margin-top:9px}
+.capBox input{min-height:44px;font-size:21px}
+.costOptions button{padding-block:7px}
+.costOptions strong,.costNew{font-size:13px}
+.costOptions small{font-size:12px}
+.limitEnd{padding-block:5px}
+.limitEnd .primary{margin:0}
+}
+@media print{button.price{display:block!important}button.price small,.costReview>div{display:none!important}}
+
+@media(max-width:530px){
+ .budget main{padding-top:6px}
+ .budget .costHeading h1{font-size:21px}
+ .budget .costFigures{padding-block:6px;line-height:1.3}
+ .costViews{margin-bottom:5px}
+ .budget .costOptions button{min-height:46px;line-height:1.35;padding-block:5px}
+ .costOptions small,.costOptions strong{display:inline}
+ .costOptions small::after{content:' / '}
+ .costOptions button>span:last-child{padding:6px 8px}
+ .budget .costPanel h2{margin:3px 0 0}
+ .budget .costPanel p{margin:4px 0;line-height:1.4}
+ .capBox{margin-top:0}
+ .budget .costNew{padding-top:3px}
+ .budget .costFigures div{min-width:0}
+ .budget .costFigures div.over{color:var(--red)}
+ .budget .costHeading button{padding-inline:1px}
+ .costView .kept{margin:4px 0}
+}

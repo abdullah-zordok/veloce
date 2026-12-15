@@ -1,0 +1,84 @@
+.garageLine .tools button:nth-child(6){grid-column:auto}
+.garageLine .photoLink{color:var(--red);border:1px solid var(--red);border-radius:3px}
+.garageLine .photoLink:hover{background:var(--red);color:var(--bg)}
+body:has(dialog.shoot[open]){overflow:hidden}
+dialog.shoot{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;overscroll-behavior:contain;background:var(--bg);color:var(--fg)}
+.shootBar{height:76px;display:grid;grid-template-columns:1fr minmax(0,2fr) 1fr;align-items:center;padding-inline:3vw;border-bottom:1px solid var(--border)}
+.shootBar button{justify-self:start;padding-inline:0}
+.shootBar bdi{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.shootBar span{justify-self:end;font:italic 700 32px 'Barlow Condensed';letter-spacing:.03em}
+.photoLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(365px,29%);gap:3vw;align-items:center;padding:3vw;min-height:calc(100svh - 78px)}
+.imageFrame{aspect-ratio:16/9;background:#1b2832;display:grid;place-items:center;overflow:hidden}
+.imageFrame canvas{position:static;width:100%;height:auto;display:block}
+.under{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--sub);padding-block:12px}
+.under button{padding-inline:0;color:var(--fg);white-space:nowrap}
+.under .primary{padding-inline:24px}
+.editor h1{font-size:clamp(26px,2.3vw,36px);letter-spacing:-.03em}
+.editor h2{font-size:14px;margin:26px 0 12px}
+.places,.lamps,.lenses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.editor button{font-size:13px;gap:6px;padding:0 8px}
+.editor .row button{color:var(--sub)}
+.editor button[aria-pressed]{border:1px solid var(--border);border-radius:4px;line-height:1.35}
+.editor button[aria-pressed=true]{color:var(--red);border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.places button{flex-direction:column;padding:4px 4px 10px;gap:10px}
+.places canvas{position:static;display:block;width:100%;height:auto;aspect-ratio:16/9}
+.lamps i{width:13px;height:13px;border-radius:50%;background:#deebf2;border:1px solid #8294a2}
+.lamps button:nth-child(2) i{background:#dc704b;border-color:#bd4930}
+.lamps button:nth-child(3) i{background:#203b50}
+.lenses button{flex-direction:column;padding-block:10px}
+.lenses span{font:italic 700 21px 'Barlow Condensed'}
+.photoActions{display:flex;gap:10px;margin:30px 0 14px;border-top:1px solid var(--border);padding-top:20px}
+.photoActions button{min-height:49px;flex:1}
+.editor small{display:block;line-height:1.7}
+.shoot [role=status]:not(:empty){position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 20px;max-width:90%;width:max-content;pointer-events:none}
+.shoot:not([data-mode=edit]){background:#090e11;color:#f4f7f9}
+.shoot:not([data-mode=edit]) .shootBar{border-color:#33404a}
+.shoot:not([data-mode=edit]) .photoLayout{display:flex;justify-content:center;padding:16px}
+.shoot:not([data-mode=edit]) .negative{width:min(100%,calc((100svh - 192px)*1.77778))}
+.shoot:not([data-mode=edit]) .under{color:#d4e0e5}
+.shoot[data-mode=sheet] .imageFrame{aspect-ratio:2400/1960}
+.shoot[data-mode=sheet] .negative{width:min(100%,calc((100svh - 192px)*1.22449))}
+@media(max-width:930px){
+.shootBar{height:60px;padding-inline:5%}.shootBar span{font-size:24px}
+.photoLayout{display:block;min-height:auto;padding:0 0 44px}
+.negative{position:sticky;top:0;background:var(--bg);z-index:1}
+.editor{width:min(550px,90%);margin:0 auto}
+.under{padding:0 5%;font-size:13px;min-height:46px}
+.editor h2{margin:16px 0 8px}
+.editor h1{font-size:24px}
+.places,.lamps,.lenses{gap:6px}
+.editor button{font-size:12px;padding-inline:4px}.lamps i{width:10px;height:10px}
+.shoot:not([data-mode=edit]) .photoLayout{min-height:calc(100svh - 60px);padding:0}
+.shoot:not([data-mode=edit]) .negative{background:transparent;position:static;width:100%}
+.shoot:not([data-mode=edit]) .under{margin-top:14px}
+.shoot [role=status]:not(:empty){bottom:2px;font-size:12px}
+.photoActions{margin-top:16px;padding-top:14px}
+}
+@media(max-height:620px) and (max-width:930px){.negative{position:static}}
+@media(min-width:651px) and (max-width:930px){.shoot[data-mode=edit] .negative{max-width:680px;margin:auto}}
+@media(max-width:400px){.shootBar bdi{font-size:13px}.shootBar span{font-size:21px}.editor button{font-size:12px}.under .primary{padding-inline:12px}}
+
+
+@media(max-width:930px){
+ .shootBar{height:52px}
+ .editor h2{margin:10px 0 6px;line-height:1.45}
+ .editor .row{height:44px}
+ .under{min-height:44px}
+ .editor .lenses button{flex-direction:row;gap:6px;min-height:46px;padding:4px 2px}
+ .editor .lenses span{font-size:17px}
+ .places button{padding:3px 3px 6px;gap:6px}
+ .photoActions{margin:12px 0 6px;padding-block:9px 6px;position:sticky;bottom:0;background:var(--bg)}
+ .photoLayout{padding-bottom:16px}
+ .editor small{font-size:12px!important}
+ .shoot [role=status]:not(:empty){bottom:auto;top:4px}
+}
+@media(min-width:601px) and (max-width:930px){
+ .shoot[data-mode=edit] .negative{max-width:min(100%,580px)}
+ .editor{width:min(94%,650px)}
+ .editor .places button{flex-direction:row;justify-content:start;gap:8px;padding:4px}
+ .places canvas{width:48%;flex-shrink:0}
+ .editor .lenses{grid-template-columns:repeat(6,1fr)}
+ .editor h2{margin-top:12px}
+}
+@media(max-height:600px){.photoActions{position:static}}
+

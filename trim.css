@@ -1,0 +1,64 @@
+.split:has(.trimStudio) aside{padding-top:15px}
+.split:has(.trimStudio) .steps{margin:6px 0 12px}
+.trimStudio h2{margin:0;font-size:20px}
+.baseTrim,.fabrics,.dimmer{display:grid;gap:7px}
+.baseTrim{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+.baseTrim .option{margin:6px 0 0;display:grid;grid-template-columns:28px 1fr;gap:4px 9px;padding:9px;text-align:start;font-size:13px;min-height:56px}
+.baseTrim .option i{width:28px;height:28px;grid-row:span 2}
+.baseTrim .option small{margin:0}
+.fabrics{grid-template-columns:repeat(3,1fr);margin-top:10px}
+.fabrics button{gap:6px;flex-direction:column;border:1px solid var(--border);padding:5px 5px 8px;border-radius:5px;font-size:13px}
+.fabrics button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.fabrics i{display:block;width:100%;height:64px;position:relative;border-radius:3px;background:repeating-linear-gradient(47deg,#fff2 0 1px,#0002 1px 3px),repeating-linear-gradient(-47deg,#fff2 0 1px,#0002 1px 3px),var(--fabric);box-shadow:inset 0 -10px 19px #0006,inset 1px 4px 10px #fff3}
+.fabrics i:before{content:"";position:absolute;inset:0 0 24%;border-bottom:2px dashed var(--thread);box-shadow:0 3px 2px #0005}
+.fabrics button:nth-child(2) i{background:radial-gradient(circle,#200d0a 1px,transparent 1.6px) 0 0/6px 6px,var(--fabric)}
+.fabrics button:nth-child(3) i{background:repeating-linear-gradient(45deg,#fff5 0 1px,transparent 1px 13px,#0003 15px 16px),repeating-linear-gradient(-45deg,#fff5 0 1px,transparent 1px 13px,#0003 15px 16px),var(--fabric)}
+.trimStudio p{margin:8px 0 16px;font-size:13px}
+.sample{width:33%;height:5px;border-radius:4px}
+.dimmer{grid-template-columns:repeat(5,1fr);margin:9px 0;border-bottom:1px solid var(--border);padding-bottom:12px}
+.dimmer button{padding:0;font-size:13px;border:1px solid var(--border);border-radius:4px}
+.dimmer [aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.trimStudio .price{margin:6px 0}
+.trimStudio .garageTools button{flex:1}
+.shoot .lenses{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){
+.split:has(.trimStudio) aside{padding-block:6px}
+.split:has(.trimStudio) .steps{margin:0}
+.split:has(.trimStudio) .studio{height:clamp(252px,35svh,420px);min-height:252px}
+.split:has(.trimStudio) .studio.inside #stage{bottom:20%}
+.trimStudio h2{font-size:18px}
+.baseTrim{margin-bottom:8px}
+.baseTrim .option{margin:0;padding:5px;gap:1px 6px;min-height:48px;font-size:12px}
+.fabrics{margin-top:5px}
+.fabrics i{height:36px}
+.fabrics button{padding:3px;gap:3px}
+.trimStudio p{margin:4px 0;font-size:12px}
+.dimmer{margin:4px 0;padding-bottom:4px}
+.trimStudio .price{line-height:1.2;margin:3px 0}
+.trimStudio .price small{margin:0}
+.trimStudio .garageTools{margin-block:7px}
+}
+@media(max-width:600px){
+.controls:has([data-do=angle5]){gap:3px}
+.controls:has([data-do=angle5]) button{font-size:12px;padding-inline:4px;min-width:40px}
+.controls:has([data-do=angle5]) .night{padding-inline:6px}
+.shoot .editor .lenses button{font-size:11px;gap:3px;padding:0}
+.shoot .editor .lenses span{display:none}
+}
+@media(max-width:370px){
+.controls:has([data-do=angle5]) button{font-size:11px;min-width:37px;padding-inline:3px}
+}
+
+
+@media(max-width:1000px){
+ .split:has(.trimStudio) .row h1{font-size:20px}
+ .trimStudio{line-height:1.45}
+ .trimStudio p{line-height:1.45}
+ .trimStudio .baseTrim button{line-height:1.35}
+ .trimStudio .fabrics button{line-height:1.35}
+ .trimStudio .fabrics i{height:32px}
+ .split:has(.trimStudio) .steps button{min-height:40px}
+ .split:has(.trimStudio) .studio{height:clamp(252px,34svh,420px)}
+ .trimStudio .row .primary{min-height:44px}
+ .split:has(.trimStudio) .steps [aria-pressed=false]:hover{color:var(--fg)}
+}
