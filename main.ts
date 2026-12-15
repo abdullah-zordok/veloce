@@ -470,3 +470,13 @@ function entrance(){
 async function init(){try{draw=(await import('./model')).studio(canvas);failed=false;render();entrance()}catch{failed=true;draw=undefined;render()}}
 canvas.addEventListener('webglcontextlost',()=>{failed=true;draw=undefined;render()})
 render();init()
+
+// @ts-ignore The browser tsconfig uses extensionless imports, Vite resolves the shared .ts entry.
+import {mountCloud} from './cloud/client.ts'
+import {captureWorkspace,installWorkspace,quoteSummary} from './workspace'
+mountCloud({
+ capture:()=>captureWorkspace(encode(ids)),
+ restore:state=>installWorkspace(state,ar?'ar':'en'),
+ reset:()=>installWorkspace(null,ar?'ar':'en'),
+ summary:state=>quoteSummary(state,ar)
+})

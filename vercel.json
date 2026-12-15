@@ -1,1 +1,8 @@
-{"rewrites":[{"source":"/(design|configure|compare|spec|garage)","destination":"/index.html"}]}
+{
+  "rewrites": [
+    {
+      "source": "/(design|configure|compare|spec|garage)",
+      "destination": "/index.html"
+    }
+  ]
+}
