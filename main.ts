@@ -18,7 +18,7 @@ import './trim.css'
 import {ambient,hasScenes,lightName,tune} from './domain'
 import {illuminatePair,studioPanel,lightSummary} from './ambient'
 import {fabrics,finishChoice,fabricName,upholster} from './domain'
-import {drawing} from './drawing'
+import {drawing,wheelGraphic} from './drawing'
 const root=document.querySelector('#app')!,dialog=document.querySelector('dialog')!
 const canvas=document.createElement('canvas')
 let draw:ReturnType<typeof import('./model').studio>|undefined,failed=false
@@ -60,7 +60,14 @@ const button=(action:string,label:string,active=false,cls='',disabled=false)=>`<
 const arrow='<span class="arrow">↗</span>'
 const names=()=>[t('Showroom','المعرض'),t('Design','التصميم'),t('Configure','التخصيص'),t('Compare','المقارنة'),t('My build','تكويني'),t('Garage','الجراج')]
 const steps=()=>[t('Trim','الفئة'),t('Paint','الطلاء'),t('Wheels','العجلات'),t('Cabin','المقصورة'),t('Packs','الحزم'),t('Graphics','الرسومات')]
-const price=()=>`<button data-do="budget" class="price"><small>${t('Set budget ↗','ضبط الميزانية ↗')}</small><bdi>${money(total(ids))}</bdi></button>`
+function priceBar(review:boolean){
+ const final=step===5||step===3&&lamps
+ const action=review?'share':step===3&&lamps?'go4':'next'
+ const text=review?t('Share link','رابط المشاركة'):final?t('Review build','مراجعة التكوين'):steps()[step+1]
+ return `<div class="row buildPrice">
+ <button data-do="budget" class="price"><span>${review?t('Final price','السعر النهائي'):t('Build total','الإجمالي')}</span><bdi dir="ltr">${money(total(ids))}</bdi><small>${t('Budget ↗','الميزانية ↗')}</small></button>
+ ${button(action,text+(final||review?arrow:ar?' ←':' →'),false,'primary')}</div>`
+}
 const label=(i:number,x=ids)=>i===5?artName(x,ar):items(x)[i]?.[ar?'ar':'en']||t('Standard','أساسي')
 const views=()=>[t('Front','الأمام'),t('Profile','الجانب'),t('Rear','الخلف'),t('Cabin','المقصورة'),t('Dash','اللوحة'),...(inside||page()===2&&step===3?[t('Seat','المقعد')]:[])]
 const angles=[0,Math.PI/2,Math.PI]
@@ -90,18 +97,16 @@ function panel(){
  <div class="row inkLabel" data-chosen="${!!art}"><strong>${t('Accent','التباين')}</strong><span>${art?inks[ink][lang]:t('Choose a graphic first','اختر رسمًا أولًا')}</span></div>
  <div class="inks">${inks.map((color,k)=>button('ink'+k,'<i style="background:'+color.hex+'"></i><span>'+color[lang]+'</span>',art?.ink===k,'',!art)).join('')}</div>`}
  <div class="row artState"><span role="status">${artName(ids,ar)}</span>${button('clearArt',t('Remove','إزالة'),false,'',!art)}</div>
- <div class="row">${price()}${button('next',t('Review build','مراجعة التكوين')+arrow,false,'primary')}</div>
  ${garageTools()}<div class="row">${button('save',t('Add to A/B','أضف للمقارنة'))}${button('reset',t('Reset','ضبط'))}</div>`
  }
 
  const options=catalogue(ids)[step].map((o,j)=>{
  const locked=!!(o.requires&&ids[0]!==o.requires||o.excludes===ids[0])
  const note=locked?cross(ids)?(o.requires==='x'?t('X only','لفئة X فقط'):t('XR only','لفئة XR فقط')):(o.requires?t('RS only','لفئة RS فقط'):t('GT only','لفئة GT فقط')):o.cost?(step?'+ ':'')+money(o.cost):t('Included','مشمول')
- return button('pick'+j,`${o.color?'<i style="background:'+o.color+'"></i>':''}<bdi>${ar?o.ar:o.en}</bdi><small><bdi dir="ltr">${note}</bdi></small>`,ids.includes(o.id),'option',locked||o.id==='sport'||o.id==='trail')
+ return button('pick'+j,`${step===2?'<svg aria-hidden="true" viewBox="-60 174 120 120">'+wheelGraphic(o.id)+'</svg>':o.color?'<i style="background:'+o.color+'"></i>':''}<bdi>${ar?o.ar:o.en}</bdi><small><bdi dir="ltr">${note}</bdi></small>`,ids.includes(o.id),'option',locked||o.id==='sport'||o.id==='trail')
  }).join('')
  if(step===3){
  if(lamps)return heading+`<section class="trimStudio">${studioPanel(ids,night,twin,ar)}
- <div class="row">${price()}${button('go4',t('Review build','مراجعة التكوين')+arrow,false,'primary')}</div>
  ${garageTools()}</section>`
  const current=finishChoice(ids),index=current?.fabric
  return heading+`<section class="trimStudio">
@@ -111,12 +116,10 @@ function panel(){
  <div class="fabrics">${fabrics.map((f,k)=>button('fabric'+k,`<i aria-hidden="true" style="--fabric:${f.surface};--thread:${f.thread}"></i>${ar?f.ar:f.en}`,index===k)).join('')}</div>
  <p role="status">${index===undefined?t('Original upholstery · lighting available.','التنجيد الأصلي · الإضاءة متاحة.'):ar?fabrics[index].arabic:fabrics[index].note}</p>
  <button class="openLights" data-do="lamps"><strong>${t('Lighting','الإضاءة')} ↗</strong>${lightSummary(ids,ar)}</button>
- <div class="row">${price()}${button('next',steps()[4]+arrow,false,'primary')}</div>
  ${garageTools()}<div class="row">${button('save',t('Add to A/B','أضف للمقارنة'))}${button('go4',names()[4]+arrow)}${button('reset',t('Reset','ضبط'))}</div></section>`
  }
  return heading+`
- <h2>${steps()[step]}</h2>${options}
- <div class="row">${price()}${button('next',(step===4?steps()[5]:t('Next','التالي'))+' →',false,'primary')}</div>
+ <h2>${steps()[step]}</h2><div class="choices choices-${step}">${options}</div>
  <div class="row">${button('save',t('Add to A/B','أضف للمقارنة'))}${button('go4',names()[4]+arrow)}${button('reset',t('Reset','ضبط'))}</div>${garageTools()}`
 }
 function garageTools(){return '<div class="garageTools">'+button('g-new',t('Save to garage','حفظ في الجراج')+arrow,false,'toggle')+fleet.editButton()+'</div>'}
@@ -191,29 +194,42 @@ function mixUI(){
  }).join('')}
  </section></main>`
 }
+function compareStart(){
+ const same=saved.length>0&&encode(saved[0])===encode(ids)
+ const current=t('Current build','التكوين الحالي')
+ const title=saved.length?t('Choose version B','اختيار النسخة B'):t('Start with version A','ابدأ بالنسخة A')
+ return `<section class="compareStart">
+ ${saved.length?'':'<div class="compareCar" data-index="-1" role="img" aria-label="'+label(0)+' · '+label(1)+'"></div>'}
+ <div><small>${current} · <bdi>${label(0)}</bdi></small>
+ <h2>${title}</h2>
+ <strong>${label(1)} · <bdi>${money(total(ids))}</bdi></strong>
+ <p>${same?t('This matches A. Change a detail to compare the difference.','هذا التكوين يطابق A. غيّر أحد الخيارات لترى الفرق.'):saved.length?t('Save this build in B to see both versions together.','احفظ هذا التكوين في B لعرض النسختين معًا.'):t('Save your first build here, or select two saved builds in the garage.','احفظ التكوين الأول هنا أو اختر نسختين محفوظتين من الجراج.')}</p>
+ <div class="startActions">${button('go2',t('Configure','تخصيص')+arrow,false,'toggle')}${button('go5',t('Open garage','فتح الجراج'))}</div>
+ </div></section>`
+}
 function compare(){
  if(draft)return mixUI()
  const full=saved.length===2,mixed=full&&cross(saved[0])!==cross(saved[1]),studio=full&&!mixed&&reveal
  const frame=(i:number)=>`<div role="img" aria-label="${label(0,saved[i])} · ${label(1,saved[i])} · ${label(2,saved[i])}" class="preview" data-index="${i}"></div>`
  const diff=full?total(saved[1])-total(saved[0]):0
- return `<main class="compare"><div class="row"><h1>${names()[3]}</h1>${full?button('mix',t('Build a copy','تجربة نسخة')+arrow,false,'primary'):button('save',t('Save current','حفظ الحالية'),false,'primary')}</div>
+ return `<main class="compare"><div class="row"><h1>${names()[3]}</h1>${full?button('mix',t('Build a copy','تجربة نسخة')+arrow,false,'primary'):button('save',saved.length?(encode(saved[0])===encode(ids)?t('Copy A to B','نسخ A إلى B'):t('Save as B','حفظ في B')):t('Save as A','حفظ في A'),false,'primary')}</div>
  ${full?`<div class="modes" style="flex-wrap:wrap">${button('board',t('Photo comparison','لوحة المقارنة')+arrow,false,'toggle')}${button('save',t('Save current','حفظ الحالية'))}${mixed?'<span>'+t('Two body styles · side by side','هيكلان مختلفان · عرض متجاور')+'</span>':button('mode',studio?t('Side by side','جنبًا إلى جنب'):t('Studio mode','وضع الاستوديو'),false,'toggle')}${button('swap',t('⇄ Swap A / B','⇄ تبديل النسختين'))}</div>`:''}
- ${saved.length?controls():''}
+ ${!saved.length?compareStart():controls()}
  ${studio?`<section class="wipe" dir="ltr" style="--cut:${split}%">
  ${frame(0)}${frame(1)}
  <span>A</span><span>B</span><i></i>
  <input type="range" min="2" max="98" value="${split}" aria-label="${t('Reveal version A','إظهار النسخة A')}"></section>
  <p class="caption">${t('Drag the divider or use the arrow keys','اسحب الفاصل أو استخدم مفاتيح الأسهم')}</p>`:''}
- ${full?`<div class="delta"><span>${t('Price difference','فرق السعر')}</span><strong dir="ltr">${money(Math.abs(diff))}</strong><span>${diff?(diff>0?'B':'A')+t(' costs more',' أغلى'):t('Equal price','السعر متساوٍ')}</span></div>`:`<p>${t('Save two builds to unlock the studio.','احفظ نسختين لفتح وضع الاستوديو.')}</p>`}
- <div class="pair">${[0,1].map(i=>{const x=saved[i];return `<article dir="${ar?'rtl':'ltr'}"><h2 dir="ltr">${i?'B':'A'} / ${x?label(0,x):t('Empty','فارغة')}</h2>${x?(studio?'':frame(i))+'<div class="tech">'+specs(x).map((n,k)=>'<span><small>'+[t('Power','القدرة'),t('0–100','٠–١٠٠'),t('Range','المدى')][k]+'</small>'+n.toLocaleString(ar?'ar-EG':'en')+' '+[t('kW','ك.و'),t('s','ث'),t('km','كم')][k]+'</span>').join('')+'</div>'+rows(x,saved[1-i])+'<h2>'+money(total(x))+'</h2>'+button('edit'+i,t('Edit copy','تعديل نسخة'),false,'primary')+button('remove'+i,t('Remove','حذف')):button('go2',t('Configure a version','خصّص نسخة')+arrow)}</article>`}).join('')}</div></main>`
+ ${full?`<div class="delta"><span>${t('Price difference','فرق السعر')}</span><strong dir="ltr">${money(Math.abs(diff))}</strong><span>${diff?(diff>0?'B':'A')+t(' costs more',' أغلى'):t('Equal price','السعر متساوٍ')}</span></div>`:''}
+ <div class="pair ${full?'':'partial'}">${(saved.length?[0,1]:[]).map(i=>{const x=saved[i];if(!x)return `<article dir="${ar?'rtl':'ltr'}">${compareStart()}</article>`;return `<article dir="${ar?'rtl':'ltr'}"><h2 dir="ltr">${i?'B':'A'} / ${label(0,x)}</h2>${(studio?'':frame(i))+'<div class="tech">'+specs(x).map((n,k)=>'<span><small>'+[t('Power','القدرة'),t('0–100','٠–١٠٠'),t('Range','المدى')][k]+'</small>'+n.toLocaleString(ar?'ar-EG':'en')+' '+[t('kW','ك.و'),t('s','ث'),t('km','كم')][k]+'</span>').join('')+'</div>'+rows(x,saved[1-i])+'<h2>'+money(total(x))+'</h2>'+button('edit'+i,t('Edit copy','تعديل نسخة'),false,'primary')+button('remove'+i,t('Remove','حذف'))}</article>`}).join('')}</div></main>`
 }
 
 const thumbnailCache=new Map<string,HTMLCanvasElement>()
 function paintPair(){
- document.querySelectorAll<HTMLElement>('.preview').forEach(el=>{
+ document.querySelectorAll<HTMLElement>('.preview,.compareCar').forEach(el=>{
  const i=Number(el.dataset.index),trial=el.hasAttribute('data-trial')?draft:null
- const x=trial?(trial.original?saved[0]:candidate().ids):page()===5?fleet.get(i):saved[i]
- const a=page()===5||trial ? .98 : angle,cabin=trial?trial.cabin:page()!==5&&inside
+ const x=i===-1?ids:trial?(trial.original?saved[0]:candidate().ids):page()===5?fleet.get(i):saved[i]
+ const a=i===-1||page()===5||trial ? .98 : angle,cabin=trial?trial.cabin:i!==-1&&page()!==5&&inside
  if(!draw){el.innerHTML=drawing(x,a,night,cabin,'pair'+i,detail);return}
  const key=[encode(x),night,el.clientWidth,el.clientHeight].join('/')
  const cached=page()===5&&thumbnailCache.get(key)
@@ -234,6 +250,7 @@ function paintPair(){
  }
  })
 }
+let nextFocus=""
 function render(){
  cancelAnimationFrame(frame)
  const focus=(document.activeElement as HTMLElement)?.dataset.do
@@ -247,9 +264,10 @@ function render(){
  ${fleet.warning()?'<p role="alert" class="caption">'+fleet.warning()+'</p>':''}
  ${p===5?fleet.html():p===3?compare():p===0?`<main class="home"><div class="models">${button('model0',drawing(initial,1.57,night,false,'m0')+'<bdi>V01</bdi> '+t('Coupé','كوبيه'),!cross(ids))}${button('model1',drawing(crossDefault,1.57,night,false,'m1')+'<bdi>V02</bdi> '+t('Crossover','كروس أوفر'),cross(ids))}</div><div class="title"><div><small>${cross(ids)?t('Electric crossover / Concept','كروس أوفر كهربائية / تصورية'):t('Electric coupé  /  Concept','كوبيه كهربائية  /  تصورية')}</small><h1 dir="ltr">${label(0)}</h1><bdi class="heroPrice">${money(total(ids))}</bdi></div>${button('go2',t('Configure yours','خصّص سيارتك')+arrow,false,'primary')}</div>${scene()}
  <footer>${[[specs(ids)[0],t('kW','ك.و'),t('Peak power','القدرة القصوى')],[specs(ids)[1],t('s','ث'),t('0–100 km/h','٠–١٠٠ كم/س')],[specs(ids)[2],t('km','كم'),t('Range','المدى')]].map(([n,u,s])=>'<div><bdi>'+Number(n).toLocaleString(ar?'ar-SA':'en')+' <sub>'+u+'</sub></bdi><small>'+s+'</small></div>').join('')}${button('go1',t('Explore design','استكشف التصميم')+arrow)}</footer></main>`:
- `<main class="split">${scene()}<aside>${p===2?panel():p===1?`<h1>${names()[1]}</h1>${features().map(([s,d],i)=>button('feature'+i,'0'+(i+1)+' / '+s,feature===i,'option')+(i===feature?'<p>'+d+'</p>':'')).join('')}${button('go2',names()[2]+arrow,false,'primary')}`:`
- <h1>${names()[4]}</h1><div class="print">${drawing(ids,angle,night,inside,'v',detail)}</div>${rows(ids)}<div class="row costReview">${price()}<div>${button('undo',t('Undo','تراجع'),false,'',!past.length)}${button('redo',t('Redo','إعادة'),false,'',!future.length)}</div></div>
- ${button('share',t('Share link','رابط المشاركة')+arrow,false,'primary')}${button('export',draw?t('Save PNG','حفظ PNG'):t('Download SVG','تنزيل SVG'))}${button('print',t('Print','طباعة'))}
+ `<main class="split">${scene()}<aside>${p===2||p===4?priceBar(p===4):''}${p===2?panel():p===1?`<h1>${names()[1]}</h1>${features().map(([s,d],i)=>button('feature'+i,'0'+(i+1)+' / '+s,feature===i,'option')+(i===feature?'<p>'+d+'</p>':'')).join('')}${button('go2',names()[2]+arrow,false,'primary')}`:`
+ <div class="row costReview"><h1>${names()[4]}</h1><div>${button('undo',t('Undo','تراجع'),false,'',!past.length)}${button('redo',t('Redo','إعادة'),false,'',!future.length)}</div></div>
+ <div class="print">${drawing(ids,angle,night,inside,'v',detail)}</div>${rows(ids)}
+ ${button('export',draw?t('Save PNG','حفظ PNG'):t('Download SVG','تنزيل SVG'))}${button('print',t('Print','طباعة'))}
  <div>${button('go2',t('Edit','تعديل'))}${button('save',t('Add to A/B','أضف للمقارنة'))}${button('go3',names()[3])}</div>${garageTools()}`}</aside></main>`}
  <div class="legal">${t('VÉLOCE / Concept demo · All specifications and prices are illustrative.','VÉLOCE / عرض تجريبي · جميع المواصفات والأسعار تصورية.')}</div>`
  const revealLight=document.querySelector<HTMLInputElement>('.divider input')
@@ -278,6 +296,7 @@ function render(){
  if(p===3||p===5)paintPair()
  const stage=document.querySelector<HTMLElement>('#stage')
  if(stage){
+ alignPriceBar()
  if(draw)stage.append(canvas)
  let x:number|null=null
  stage.onpointerdown=e=>{if(!inside){stage.setPointerCapture(e.pointerId);x=e.clientX;cancelAnimationFrame(frame)}}
@@ -286,7 +305,12 @@ function render(){
  stage.onkeydown=e=>{if(!inside&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();rotate(angle+(e.key==='ArrowRight'?.3:-.3))}}
  paint()
  }
- if(focus)document.querySelector<HTMLElement>('[data-do="'+focus+'"]')?.focus({preventScroll:true})
+ if(nextFocus){
+ const target=document.querySelector<HTMLElement>('[data-do="'+nextFocus+'"]')
+ nextFocus=''
+ target?.focus()
+ target?.scrollIntoView({block:'nearest'})
+ }else if(focus)document.querySelector<HTMLElement>('[data-do="'+focus+'"]')?.focus({preventScroll:true})
 }
 function sync(){
  angle%=2*Math.PI
@@ -381,6 +405,11 @@ document.onclick=async e=>{
  selectedNames=fleet.selected().map(i=>fleet.records()[i].name);saved=fleet.compare();reveal=false;inside=detail=false;persist();go(3)
  }else{
  fleet.action(what,i)
+ if(what==='erase'){
+ const last=fleet.records().length-1
+ nextFocus=last<0?'g-new':'g-restore-'+Math.min(last,i)
+ notice=fleet.warning()?'':t('Build deleted','حُذفت النسخة')
+ }
  if(dialog.open||what==='export')return
  }
  sync();render();return
@@ -398,14 +427,20 @@ document.onclick=async e=>{
  }
  if(a==='retry')return init()
  if(a==='save'){
- if(saved.length===2)return modal(t('Replace version?','استبدال نسخة؟'),button('slot0','A')+button('slot1','B'))
+ if(saved.length===2){
+ const summary=(x:string[])=>'<bdi>'+label(0,x)+'</bdi> · '+label(1,x)+' · <bdi>'+money(total(x))+'</bdi>'
+ const choices=saved.map((x,k)=>button('slot'+k,'<strong>'+'AB'[k]+'</strong><span dir="'+(ar?'rtl':'ltr')+'">'+summary(x)+'<small>'+[2,3,4].map(n=>label(n,x)).join(' · ')+'</small></span>',false,'replaceChoice')).join('')
+ modal(t('Which version to replace?','أي نسخة تريد استبدالها؟'),'<p>'+t('Current build','التكوين الحالي')+'<br>'+summary(ids)+'</p>'+choices)
+ dialog.querySelector<HTMLButtonElement>('[data-do=cancel]')!.focus()
+ return
+ }
  save(saved.length)
  }
  if(a.startsWith('slot')){dialog.close();save(j)}
  if(a.startsWith('edit')){fleet.clear();change(saved[j]);step=0;go(2)}
- if(a.startsWith('remove')){selectedNames=[];saved.splice(j,1);reveal=false;persist()}
+ if(a.startsWith('remove')){selectedNames=[];saved.splice(j,1);reveal=false;persist();nextFocus='save';if(!notice)notice=saved.length?t('One version remains in A','تبقّت نسخة واحدة في A'):t('Comparison cleared','أُفرغت المقارنة')}
  if(a==='mode')reveal=!reveal
- if(a==='swap'){saved.reverse();selectedNames.reverse();persist()}
+ if(a==='swap'){saved.reverse();selectedNames.reverse();persist();if(!notice)notice=t('Versions A and B swapped','تبدّل ترتيب النسختين')}
  if(a==='lang')ar=!ar
  if(a==='night')night=!night
  if(a.startsWith('go'))go(j)
@@ -450,7 +485,10 @@ document.onclick=async e=>{
  }
  if(a==='undo'||a==='redo'||a==='next'||a.startsWith('step'))before=false
  if(a==='next'&&step===5)go(4)
- else if(a==='next'||a.startsWith('step')){step=a==='next'?step+1:j;inside=step===3;detail=false;fold=false}
+ else if(a==='next'||a.startsWith('step')){
+ step=a==='next'?step+1:j;inside=step===3;
+ if(a==='next'&&window.scrollY>0)document.querySelector('.split')?.scrollIntoView({block:'start'})
+ detail=false;fold=false}
  if(a.startsWith('pick')||a==='confirm'){
  if(a==='confirm')dialog.close()
  const id=a==='confirm'?(cross(ids)?'xr':'rs'):catalogue(ids)[step][j].id
@@ -462,7 +500,12 @@ document.onclick=async e=>{
  sync();render()
 }
 window.onpopstate=()=>{dialog.close();read();resume();render()}
-window.onresize=paint
+function alignPriceBar(){
+ const studio=document.querySelector<HTMLElement>('.split .studio')
+ const aside=document.querySelector<HTMLElement>('.split aside:has(>.buildPrice)')
+ if(studio&&aside)aside.style.setProperty('--studioHeight',studio.getBoundingClientRect().height+'px')
+}
+window.onresize=()=>{alignPriceBar();paint()}
 function entrance(){
  if(page()!==0||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  document.querySelector('#stage')?.animate([{opacity:.34,transform:'scale(.961) translateY(5px)'},{opacity:1,transform:'none'}],{duration:510,easing:'cubic-bezier(.18,.71,.2,1)'})

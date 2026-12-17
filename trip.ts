@@ -47,13 +47,13 @@ export function trip(records:Entry[],picked:number[],ar:boolean,source:HTMLCanva
  cursor=Math.round(settings.distance*.54)
  const trigger=document.activeElement as HTMLElement|null
  const modal=document.createElement('dialog')
- modal.className='trip';modal.dir=ar?'rtl':'ltr'
+ modal.className='trip';modal.lang=ar?'ar':'en';modal.dir=ar?'rtl':'ltr'
  modal.setAttribute('aria-labelledby','route-title')
  const get=<E extends HTMLElement=HTMLElement>(s:string)=>modal.querySelector<E>(s)!
  const button=(a:string,v:string,cls='')=>`<button type="button" data-route="${a}" class="${cls}">${v}</button>`
  const slider=(name:'distance'|'start'|'reserve',title:string,low:number,high:number)=>`<label class="tripInput"><span>${title}</span><output for="r-${name}"></output><input id="r-${name}" type="range" min="${low}" max="${high}" value="${settings[name]}" data-setting="${name}" /></label>`
  function selectors(){
- return pair.map((index,i)=>`<label><b class="badge${i}">${'AB'[i]}</b><select data-car="${i}" aria-label="${t('Build','النسخة')} ${'AB'[i]}">${cars.map((car,j)=>`<option value="${j}" ${index===j?'selected':''} ${j===pair[1-i]?'disabled':''}>${html(car.name)}</option>`).join('')}</select></label>`).join('')
+ return pair.map((index,i)=>`<label><b class="badge${i}">${'AB'[i]}</b><span class="carField"><bdi aria-hidden="true">${html(cars[index].name)}</bdi><select data-car="${i}" aria-label="${t('Build','النسخة')} ${'AB'[i]}">${cars.map((car,j)=>`<option value="${j}" ${index===j?'selected':''} ${j===pair[1-i]?'disabled':''}>${html(car.name)}</option>`).join('')}</select></span></label>`).join('')
  }
  function layout(){
  modal.innerHTML=`<div class="routeTop">${button('exit',t('← Garage','الجراج →'))}<b dir="ltr">${wordmark()}</b>${button('save',t('Save scenario','حفظ السيناريو'),'toggle')}</div>
@@ -310,9 +310,9 @@ export function trip(records:Entry[],picked:number[],ar:boolean,source:HTMLCanva
  }
  if(a==='jump'){get(short?(get('.planFoot')?'.sharedPlan':'.outages'):'.landscape').scrollIntoView({block:'start'});(get('.planFoot button')||get('.site')||get('#scrub')).focus({preventScroll:true});return}
  if(a==='language'){
- ar=!ar;labels();language(ar);modal.dir=ar?'rtl':'ltr'
+ ar=!ar;labels();language(ar);modal.lang=ar?'ar':'en';modal.dir=ar?'rtl':'ltr'
  cars.slice(-2).forEach((c,i)=>c.name=t('Demo · ','تجريبية · ')+(i?'V02 X':'V01 RS'))
- message='';rebuild(a);if(short)get('.landscape').scrollIntoView({block:'start'});return
+ message='';rebuild(a);if(short){get('.landscape').scrollIntoView({block:'start'});get('.lastPanel button').focus({preventScroll:true})}return
  }
  if(a.startsWith('station')||a.startsWith('restore')||['undoSite','allOff','allOn'].includes(a)){
  const old=settings.closed??[],key=Number(a.replace(/\D/g,'')),all=stations(settings)

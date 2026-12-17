@@ -29,8 +29,9 @@ export function pairBoard(saved:string[][],names:string[],ar:boolean,source:HTML
  modal.dir=ar?'rtl':'ltr';modal.lang=ar?'ar':'en'
  modal.innerHTML=`<header><span class="logo" dir="ltr">${wordmark()}</span>${btn('language',ar?'EN':'العربية')}${btn('exit',t('Close ×','إغلاق ×'))}</header>
  <main><section class="proofArea">
- <div class="duoWindow" dir="ltr"></div>
+
  <div class="duoZoom" dir="ltr">${btn('z0',t('Full board','اللوحة كاملة'),zoom===0)}${btn('z1','A +',zoom===1)}${btn('z2','B +',zoom===2)}</div>
+ <div class="duoWindow" dir="ltr"></div><div class="boardTotal" aria-hidden="true"></div>
  </section><section class="duoPanel">
  <small>PNG · 2560 × 1740</small><h1 id="duoTitle">${t('Photo comparison','لوحة المقارنة')}</h1>
  <h2>${t('Shared angle','زاوية موحّدة')}</h2>
@@ -41,7 +42,13 @@ export function pairBoard(saved:string[][],names:string[],ar:boolean,source:HTML
  <p>${!names.every(Boolean)?t('Choose two named builds in the garage to include names.','اختر نسختين مسمّاتين من الجراج لإظهار الاسمين.'):named?t('Both private names will appear.','سيظهر الاسمان الخاصان في الصورة.'):t('Garage names are hidden.','أسماء النسخ مخفية.')}</p>
  <button class="primary" data-duo="download" disabled>${t('Download PNG ↓','تنزيل PNG ↓')}</button>
  <p role="status"></p></section></main>`
- el('.duoWindow').append(sheet)
+ const pending=document.createElement('div')
+ pending.className='boardProgress';pending.dir=modal.dir;pending.setAttribute('aria-hidden','true')
+ pending.append(document.createElement('span'))
+ el('.duoWindow').append(sheet,pending)
+ const footer=document.createElement('div')
+ footer.className='zoomCaption';footer.dir=modal.dir;footer.setAttribute('aria-hidden','true')
+ el('.duoWindow').append(footer)
  sheet.setAttribute('role','img')
  sheet.style.width=zoom?'200%':'100%'
  sheet.style.marginLeft=zoom===2?'-100%':'0'
@@ -102,24 +109,53 @@ export function pairBoard(saved:string[][],names:string[],ar:boolean,source:HTML
  text(money(report.prices[0]),62,1698,60,white)
  text(money(report.prices[1]),2498,1698,60,white,true)
  }
+ description=desc
  text(desc,1280,1691,40,white,'center',1200)
  sheet.setAttribute('aria-label',pair.map((ids,i)=>'AB'[i]+' '+items(ids)[0].en+' · '+rows[i].join(' · ')+(named?' · '+names[i]:'')+(report.prices?' · '+money(report.prices[i]):'')).join(' / ')+' · '+desc)
  }
 
+ function zoomLabel(){
+ const footer=el('.zoomCaption')
+ const total=el('.boardTotal')
+ total.replaceChildren()
+ if(ready&&!zoom&&prices){
+   const values=pairSummary(pair,true)!.prices!
+   for(const i of [0,1]){
+     const label=document.createElement('bdi')
+     label.dir='ltr';label.textContent='AB'[i]+' · '+money(values[i]);total.append(label)
+   }
+   const diff=document.createElement('span')
+   diff.dir=modal.dir;diff.textContent=description;total.append(diff)
+ }
+ footer.hidden=!zoom||!ready
+ footer.replaceChildren()
+ if(footer.hidden)return
+ const report=pairSummary(pair,prices)!
+ if(report.prices){
+ const price=document.createElement('bdi')
+ price.dir='ltr';price.textContent=money(report.prices[zoom-1]);footer.append(price)
+ }
+ const desc=document.createElement('span')
+ desc.textContent=description
+ footer.append(desc)
+ }
+ let description=''
  function schedule(){
  const epoch=++version
- clearTimeout(timer);ready=false
+ clearTimeout(timer);ready=false;zoomLabel()
  sheet.style.visibility='hidden'
  sheet.removeAttribute('aria-label')
  download().disabled=true
- status(t('Preparing both images…','جارٍ تجهيز الصورتين…'))
+ const progress=el('.boardProgress')
+ progress.hidden=false
+ status(el('.boardProgress span').textContent=t('Preparing both images…','جارٍ تجهيز الصورتين…'))
  timer=window.setTimeout(async()=>{
  try{
  await compose(epoch)
  if(epoch!==version)return
- sheet.style.visibility='visible';ready=true;download().disabled=busy
+ progress.hidden=true;sheet.style.visibility='visible';ready=true;zoomLabel();download().disabled=busy
  status(draw?t('Local preview · Concept demo','معاينة محلية · تجربة تصورية'):t('2D illustration · WebGL unavailable','رسم ثنائي · WebGL غير متاح'))
- }catch{if(epoch===version)status(t('Incomplete image. Select a view to retry.','الصورة غير مكتملة. اختر زاوية لإعادة المحاولة.'))}
+ }catch{if(epoch===version)status(el('.boardProgress span').textContent=t('Incomplete image. Select a view to retry.','الصورة غير مكتملة. اختر زاوية لإعادة المحاولة.'))}
  },90)
  }
  modal.onclick=e=>{
@@ -145,6 +181,8 @@ export function pairBoard(saved:string[][],names:string[],ar:boolean,source:HTML
  }
  if(a.startsWith('z')){
  zoom=+a[1];sheet.style.width=zoom?'200%':'100%';sheet.style.marginLeft=zoom===2?'-100%':'0'
+ zoomLabel()
+ modal.scrollTop=0
  modal.querySelectorAll('.duoZoom button').forEach((b,i)=>b.setAttribute('aria-pressed',String(zoom===i)))
  return
  }

@@ -117,7 +117,7 @@ export function budget(ids:string[],ar:boolean,night:boolean,source:HTMLCanvasEl
  const close=()=>modal.close()
  const observer=new ResizeObserver(()=>{if(modal.open)preview()})
  window.addEventListener('popstate',close)
- modal.onclose=()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('popstate',close);modal.remove();finish();trigger.focus({preventScroll:true})}
+ modal.onclose=()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('popstate',close);modal.remove();finish();(trigger.isConnected?trigger:document.querySelector<HTMLElement>('[data-do=budget]'))?.focus({preventScroll:true})}
  layout();modal.showModal();observer.observe(modal);observer.observe(el('.costStage'))
 }
 

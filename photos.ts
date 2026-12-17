@@ -98,6 +98,7 @@ export function photos(record:Entry,arabic:boolean,source:HTMLCanvasElement,rend
  if(focus)modal.querySelector<HTMLElement>('[data-camera="'+focus+'"]')?.focus({preventScroll:true})
  if(!modal.open)modal.showModal()
  if(mode!=='edit')modal.scrollTop=0
+ else if(focus==='sheet'||focus==='clean')modal.querySelector<HTMLElement>('[data-camera="'+focus+'"]')?.scrollIntoView({block:'nearest'})
  try{
  if(board)await makeSheet(epoch)
  else await expose(hero,shot.angle)

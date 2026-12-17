@@ -23,14 +23,17 @@ export function garage(t:Translate,money:(n:number)=>string,legacy:string[][],di
  }catch{blocked=true}
  const warning=()=>blocked?t('Session only. Stored data unavailable or changed. Export before closing.','الحفظ مؤقت. البيانات المحلية غير متاحة أو تغيّرت. صدّر نسختك قبل الإغلاق.'):''
  function form(build:string,name:string,replace?:number,shot?:Shot){
- dialog.innerHTML=`<form><h2>${t('Save to garage','حفظ في الجراج')}</h2><label>${t('Build name','اسم النسخة')}<input name="title" dir="auto" required maxlength="40" autocomplete="off" value="${escape(name)}"></label><p role="alert"></p><button class="primary">${replace===undefined?t('Save','حفظ'):t('Update','تحديث')}</button><button type="button" data-do="cancel">${t('Cancel','إلغاء')}</button></form>`
+ dialog.innerHTML=`<form><h2>${replace===undefined?t('Save to garage','حفظ في الجراج'):t('Update build','تحديث النسخة')}</h2><label>${t('Build name','اسم النسخة')}<input name="title" dir="auto" required maxlength="40" autocomplete="off" value="${escape(name)}"></label><p role="alert" id="name-error"></p><button class="primary">${replace===undefined?t('Save','حفظ'):t('Update','تحديث')}</button><button type="button" data-do="cancel">${t('Cancel','إلغاء')}</button></form>`
  dialog.showModal()
  const input=dialog.querySelector('input')!;input.select()
+ input.setAttribute('aria-describedby','name-error')
+ input.oninput=()=>{input.removeAttribute('aria-invalid');dialog.querySelector('p')!.textContent=''}
  dialog.querySelector('form')!.onsubmit=e=>{
  e.preventDefault()
  const car=entry({name:input.value,build,shot:replace===undefined?shot:cars[replace].shot})
  if(!car||cars.some((x,i)=>replace!==i&&x.name.toLowerCase()===car.name.toLowerCase())){
- dialog.querySelector('p')!.textContent=t('Enter a unique, non-empty name.','اختر اسمًا مختلفًا وغير فارغ.');return}
+ dialog.querySelector('p')!.textContent=car?t('That name is taken. Choose another.','هذا الاسم مستخدم. اختر اسمًا آخر.'):t('Enter a valid name.','أدخل اسمًا صالحًا.')
+ input.setAttribute('aria-invalid','true');input.focus();input.select();return}
  if(replace===undefined)cars.unshift(car);else cars[replace]=car
  editing=undefined;picked=[];write();dialog.close();api.done()
  }
@@ -63,6 +66,7 @@ export function garage(t:Translate,money:(n:number)=>string,legacy:string[][],di
  else if(a==='delete'){
  dialog.innerHTML='<h2>'+t('Delete build?','حذف النسخة؟')+'</h2><p dir="auto">'+escape(car.name)+'</p>'+btn('erase-'+i,t('Delete','حذف'),'primary')+'<button data-do="cancel">'+t('Cancel','إلغاء')+'</button>'
  dialog.showModal()
+ dialog.querySelector<HTMLButtonElement>('[data-do=cancel]')!.focus()
  }else if(a==='erase'){
  dialog.close();cars.splice(i,1);picked=[];write()
  }else if(a==='export'){
@@ -79,7 +83,7 @@ export function garage(t:Translate,money:(n:number)=>string,legacy:string[][],di
  ${cars.map((car,i)=>{
  const ids=api.get(i),spec=items(ids),chosen=picked.indexOf(i)
  return `<article class="garageLine ${chosen>=0?'chosen':''}"><div class="preview" data-index="${i}" role="img" aria-label="${spec[0].en}"></div>
- <div class="summary"><small>${spec[0].en}</small><h2><bdi>${escape(car.name)}</bdi></h2>
+ <div class="summary"><small>${spec[0].en}</small><h2 class="${car.name.length>18?'longName':''}"><bdi>${escape(car.name)}</bdi></h2>
  <p>${spec.slice(1).map(s=>t(s.en,s.ar)).join(' · ')}${finishChoice(ids)?' · '+fabricName(ids,t('en','ar')==='ar'):''}${artwork(ids)?' · '+artName(ids,t('en','ar')==='ar'):''}</p><strong>${money(total(ids))}</strong><button class="openLights" data-do="g-lamps-${i}"><strong>${t('Lighting','الإضاءة')} ↗</strong>${lightSummary(ids,t('en','ar')==='ar')}</button></div>
  <div class="tools"><button data-do="g-pick-${i}" aria-pressed="${chosen>=0}">${chosen<0?t('+ Compare','+ مقارنة'):chosen?'✓ B':'✓ A'}</button>
  ${btn('restore-'+i,t('Open','فتح'),'toggle')}${btn('photo-'+i,t('Photos','تصوير'),'photoLink')}${btn('edit-'+i,t('Edit','تعديل'))}${btn('copy-'+i,t('Duplicate','نسخ'))}${btn('rename-'+i,t('Rename','تسمية'))}${btn('export-'+i,t('Export JSON','تصدير ملف'))}${btn('delete-'+i,t('Delete','حذف'))}</div></article>`
