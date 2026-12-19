@@ -7,6 +7,7 @@ const btn=(a:string,s:string,cls='')=>`<button data-do="g-${a}" class="${cls}">$
 type Translate=(en:string,ar:string)=>string
 export function garage(t:Translate,money:(n:number)=>string,legacy:string[][],dialog:HTMLDialogElement){
  let cars:Entry[]=[],picked:number[]=[],editing:Entry|undefined,raw:string|null=null,blocked=false
+ const pickLabel=(chosen:number)=>chosen<0?t('+ Compare','+ مقارنة'):chosen?'✓ B':'✓ A'
  function write(){
  if(blocked)return
  try{
@@ -60,7 +61,22 @@ export function garage(t:Translate,money:(n:number)=>string,legacy:string[][],di
  action(a:string,i:number){
  const car=cars[i]
  if(a==='pick'){
+ const previous=picked
  picked=picked.includes(i)?picked.filter(k=>k!==i):[...picked.slice(-1),i]
+ // Only these two or three controls change. Keep the preview nodes and focus.
+ for(const index of new Set([...previous,...picked])){
+ const control=document.querySelector<HTMLButtonElement>(`[data-do="g-pick-${index}"]`)
+ if(!control)continue
+ const slot=picked.indexOf(index)
+ control.textContent=pickLabel(slot)
+ control.setAttribute('aria-pressed',String(slot>=0))
+ control.closest('.garageLine')?.classList.toggle('chosen',slot>=0)
+ }
+ const compare=document.querySelector<HTMLButtonElement>('[data-do="g-compare"]')
+ if(compare){
+ compare.disabled=picked.length!==2
+ compare.querySelector('bdi')!.textContent=picked.length+' / 2'
+ }
  }else if(a==='copy')form(car.build,car.name.slice(0,33)+t(' copy',' نسخة'),undefined,car.shot)
  else if(a==='rename')form(car.build,car.name,i)
  else if(a==='delete'){
@@ -85,7 +101,7 @@ export function garage(t:Translate,money:(n:number)=>string,legacy:string[][],di
  return `<article class="garageLine ${chosen>=0?'chosen':''}"><div class="preview" data-index="${i}" role="img" aria-label="${spec[0].en}"></div>
  <div class="summary"><small>${spec[0].en}</small><h2 class="${car.name.length>18?'longName':''}"><bdi>${escape(car.name)}</bdi></h2>
  <p>${spec.slice(1).map(s=>t(s.en,s.ar)).join(' · ')}${finishChoice(ids)?' · '+fabricName(ids,t('en','ar')==='ar'):''}${artwork(ids)?' · '+artName(ids,t('en','ar')==='ar'):''}</p><strong>${money(total(ids))}</strong><button class="openLights" data-do="g-lamps-${i}"><strong>${t('Lighting','الإضاءة')} ↗</strong>${lightSummary(ids,t('en','ar')==='ar')}</button></div>
- <div class="tools"><button data-do="g-pick-${i}" aria-pressed="${chosen>=0}">${chosen<0?t('+ Compare','+ مقارنة'):chosen?'✓ B':'✓ A'}</button>
+ <div class="tools"><button data-do="g-pick-${i}" aria-pressed="${chosen>=0}">${pickLabel(chosen)}</button>
  ${btn('restore-'+i,t('Open','فتح'),'toggle')}${btn('photo-'+i,t('Photos','تصوير'),'photoLink')}${btn('edit-'+i,t('Edit','تعديل'))}${btn('copy-'+i,t('Duplicate','نسخ'))}${btn('rename-'+i,t('Rename','تسمية'))}${btn('export-'+i,t('Export JSON','تصدير ملف'))}${btn('delete-'+i,t('Delete','حذف'))}</div></article>`
  }).join('')}</main>`
  }

@@ -4,9 +4,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {crossover} from './crossover'
 import {items,cross} from './domain'
-export function studio(canvas:HTMLCanvasElement){
- const gl=canvas.getContext('webgl2',{antialias:true,alpha:true})
- if(!gl)throw Error()
+export function studio(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext){
  const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true,preserveDrawingBuffer:true})
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(24,1,.01,100)

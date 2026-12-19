@@ -226,34 +226,66 @@ function compare(){
 }
 
 const thumbnailCache=new Map<string,HTMLCanvasElement>()
-function paintPair(){
- document.querySelectorAll<HTMLElement>('.preview,.compareCar').forEach(el=>{
+let garageObserver:IntersectionObserver|undefined
+function paintPreview(el:HTMLElement){
  const i=Number(el.dataset.index),trial=el.hasAttribute('data-trial')?draft:null
- const x=i===-1?ids:trial?(trial.original?saved[0]:candidate().ids):page()===5?fleet.get(i):saved[i]
- const a=i===-1||page()===5||trial ? .98 : angle,cabin=trial?trial.cabin:i!==-1&&page()!==5&&inside
+ const garage=page()===5
+ const x=i===-1?ids:trial?(trial.original?saved[0]:candidate().ids):garage?fleet.get(i):saved[i]
+ const a=i===-1||garage||trial ? .98 : angle,cabin=trial?trial.cabin:i!==-1&&!garage&&inside
  if(!draw){el.innerHTML=drawing(x,a,night,cabin,'pair'+i,detail);return}
- const key=[encode(x),night,el.clientWidth,el.clientHeight].join('/')
- const cached=page()===5&&thumbnailCache.get(key)
+ const w=el.clientWidth,h=el.clientHeight
+ if(!w||!h)return
+ const key=[encode(x),night,w,h].join('/')
+ const cached=garage&&thumbnailCache.get(key)
  if(cached){
+ thumbnailCache.delete(key)
+ thumbnailCache.set(key,cached)
+ if(cached.parentNode===el)return
+ if(!cached.isConnected){el.replaceChildren(cached);return}
+ // Duplicate builds can both be on screen. Never move a visible canvas.
  const copy=cached.cloneNode() as HTMLCanvasElement
  copy.getContext('2d')!.drawImage(cached,0,0);el.replaceChildren(copy);return
  }
- draw(x,a,night,cabin,detail,el.clientWidth,el.clientHeight)
+ draw(x,a,night,cabin,detail,w,h)
  const dest=el.querySelector('canvas')||document.createElement('canvas')
  dest.width=canvas.width;dest.height=canvas.height
  dest.getContext('2d')!.drawImage(canvas,0,0)
  if(!dest.parentNode)el.replaceChildren(dest)
- if(page()===5){
- const copy=dest.cloneNode() as HTMLCanvasElement
- copy.getContext('2d')!.drawImage(dest,0,0)
- thumbnailCache.set(key,copy)
+ if(garage){
+ thumbnailCache.set(key,dest)
  if(thumbnailCache.size>12)thumbnailCache.delete(thumbnailCache.keys().next().value!)
  }
- })
 }
+function paintPair(){
+ garageObserver?.disconnect()
+ const previews=document.querySelectorAll<HTMLElement>('.preview,.compareCar')
+ if(page()!==5||previews.length<=3||!('IntersectionObserver' in window)){
+ previews.forEach(paintPreview)
+ return
+ }
+ // Render near the viewport, including one extra row for touch scrolling.
+ garageObserver=new IntersectionObserver((entries,observer)=>{
+ if(observer!==garageObserver||page()!==5)return
+ for(const entry of entries){
+ const el=entry.target as HTMLElement
+ if(!el.isConnected)continue
+ if(entry.isIntersecting)paintPreview(el)
+ else el.replaceChildren()
+ }
+ },{rootMargin:'420px 0px'})
+ previews.forEach(el=>garageObserver!.observe(el))
+}
+window.addEventListener('beforeprint',()=>{
+ if(page()===5)document.querySelectorAll<HTMLElement>('.garageLine .preview').forEach(paintPreview)
+})
+window.addEventListener('afterprint',()=>{if(page()===5)paintPair()})
 let nextFocus=""
 let getDecisionView:(()=>import('./decision').DecisionView)|undefined
 function render(){
+ garageObserver?.disconnect()
+ garageObserver=undefined
+ // Cached canvases must not keep an entire detached garage tree alive.
+ for(const image of thumbnailCache.values())image.remove()
  cancelAnimationFrame(frame)
  const focus=(document.activeElement as HTMLElement)?.dataset.do
  const p=page()
@@ -303,6 +335,7 @@ function render(){
  }
  const slider=document.querySelector<HTMLInputElement>('.wipe input')
  if(slider)slider.oninput=()=>{split=+slider.value;slider.parentElement!.style.setProperty('--cut',split+'%');sync()}
+ if(!draw&&!failed&&(p!==5||root.querySelector('.garageLine')))void init()
  if(p===3||p===5)paintPair()
  const stage=document.querySelector<HTMLElement>('#stage')
  if(stage){
@@ -407,6 +440,10 @@ document.onclick=async e=>{
  go(2);step=3;inside=detail=lamps=true;night=true;sync();render();return
  }
  if(what==='cargo')return openTool(import('./cargo'),({cargo})=>cargo(ar,+cross(ids)))
+ if(what==='range'&&!draw&&!failed){
+ await init()
+ if(current!==actionId)return
+ }
  if(what==='range')return openTool(import('./trip'),({trip})=>trip(fleet.records(),fleet.selected(),ar,canvas,draw,(index,x)=>{
  fleet.clear();change(index<0?x:fleet.edit(index));step=0;inside=detail=false;go(2);sync();render()
  },value=>{ar=value;sync();render()}))
@@ -427,6 +464,7 @@ document.onclick=async e=>{
  selectedNames=fleet.selected().map(i=>fleet.records()[i].name);saved=fleet.compare();reveal=false;inside=detail=false;persist();go(3)
  }else{
  fleet.action(what,i)
+ if(what==='pick'){root.querySelector('.notice')?.remove();return}
  if(what==='erase'){
  const last=fleet.records().length-1
  nextFocus=last<0?'g-new':'g-restore-'+Math.min(last,i)
@@ -536,17 +574,40 @@ function entrance(){
  if(page()!==0||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  document.querySelector('#stage')?.animate([{opacity:.34,transform:'scale(.961) translateY(5px)'},{opacity:1,transform:'none'}],{duration:510,easing:'cubic-bezier(.18,.71,.2,1)'})
 }
-async function init(){
- try{
+let loading:Promise<void>|undefined
+function init(){
+ if(draw)return
+ if(loading)return loading
+ loading=Promise.resolve().then(async()=>{
+ // Probe the actual renderer canvas, not a second throwaway WebGL context.
+ const gl=canvas.getContext('webgl2',{antialias:true,alpha:true})
+ if(!gl||gl.isContextLost())throw Error('WebGL unavailable')
  const {studio}=await import('./model')
- draw=studio(canvas)
+ if(gl.isContextLost())throw Error('Context lost')
+ draw=studio(canvas,gl)
  failed=false
- render()
- entrance()
- }catch{failed=true;draw=undefined;render()}
+ if(page()<6){render();entrance()}
+ }).catch(()=>{
+ failed=true
+ draw=undefined
+ if(page()<6)render()
+ }).finally(()=>{loading=undefined})
+ return loading
 }
-canvas.addEventListener('webglcontextlost',()=>{failed=true;draw=undefined;render()})
-if(page()<6)init()
+let suspended:typeof draw
+canvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault()
+ suspended=draw
+ failed=true;draw=undefined;thumbnailCache.clear();render()
+})
+canvas.addEventListener('webglcontextrestored',()=>{
+ // Three restores its internal state on this same event. Reuse its scene.
+ if(!suspended)return
+ draw=suspended
+ suspended=undefined
+ failed=false
+ requestAnimationFrame(()=>{if(draw)render()})
+})
 render()
 
 // @ts-ignore The browser tsconfig uses extensionless imports, Vite resolves the shared .ts entry.
