@@ -3,8 +3,14 @@ import {chromium} from 'playwright-core'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-const base='http://127.0.0.1:14716',errors=[]
-const server=await preview({preview:{host:'127.0.0.1',port:14716,strictPort:true}})
+import {decisionEdges} from './decision-edges.mjs'
+import {checkDecision} from './decision.mjs'
+import {mkdirSync} from 'node:fs'
+const evidence=(process.env.VELOCE_QA_DIR||'qa/round15')+'/'
+mkdirSync(evidence,{recursive:true})
+const port=Number(process.env.VELOCE_QA_PORT||14716)
+const base='http://127.0.0.1:'+port,errors=[]
+const server=await preview({preview:{host:'127.0.0.1',port,strictPort:true}})
 let browser
 try{
  browser=await chromium.launch({executablePath:existsSync(chromium.executablePath())?chromium.executablePath():process.env.LOCALAPPDATA+'/ms-playwright/chromium-1248/chrome-win64/chrome.exe',args:['--enable-unsafe-swiftshader']})
@@ -20,7 +26,7 @@ try{
  const {readFileSync}=await import('node:fs')
  const btn=a=>get('[data-do="'+a+'"]'),click=a=>btn(a).click()
 
- const shot=async(name,fullPage=false)=>{await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:'qa/round15/'+name+'.png',fullPage})}
+ const shot=async(name,fullPage=false)=>{await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:evidence+name+'.png',fullPage})}
  const submit=async name=>{await get('dialog input').fill(name);await get('dialog .primary').click()}
  const nav=async i=>{await get('nav a').nth(i).click();await p.waitForLoadState('networkidle')}
  await p.goto(base);await get('#stage canvas').waitFor()
@@ -34,7 +40,7 @@ try{
  const snap=async(name,width)=>{
  await p.setViewportSize({width,height:width===1440?940:844})
  await get('.budget').evaluate(el=>el.scrollTop=0);await p.waitForTimeout(200)
- await p.screenshot({path:'qa/round15/'+name+'.png'})
+ await p.screenshot({path:evidence+name+'.png'})
  assert(await get('.budget').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
  }
  await p.setViewportSize({width:360,height:844})
@@ -104,5 +110,7 @@ if(!edge){
  assert.deepEqual(await state(),start)
  console.log('matrix, keyboard, trims, restore, share, fallback OK')
 }
+await checkDecision(browser,base,'price')
+await decisionEdges(browser,base)
 assert.deepEqual(errors,[]);console.log('OK')
 }finally{await browser?.close();await server.close()}

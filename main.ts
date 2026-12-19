@@ -28,7 +28,7 @@ let reveal=false,split=50,detail:boolean|'seat'=false
 let ar=false,night=false,inside=false,angle=.98,step=0,feature=0,notice='',ids=initial,saved:string[][]=[],past:string[][]=[],future:string[][]=[]
 const t=(en:string,arabic:string)=>ar?arabic:en
 const money=(n:number)=>'\u2066$'+n.toLocaleString(ar?'ar-EG':'en-US')+'\u2069'
-const pages=['/','/design','/configure','/compare','/spec','/garage']
+const pages=['/','/design','/configure','/compare','/spec','/garage','/decision','/scenarios','/decisions']
 const page=()=>Math.max(0,pages.indexOf(location.pathname))
 const link=(p:number,x=ids)=>pages[p]+'?'+new URLSearchParams({c:encode(x),lang:ar?'ar':'en',light:night?'night':'day',view:inside?(detail==='seat'?'seat':detail?'detail':'inside'):String(Math.round(angle*1000)),...(p===3&&reveal?{split:String(split)}:{})})
 function read(){
@@ -212,7 +212,7 @@ function compare(){
  const full=saved.length===2,mixed=full&&cross(saved[0])!==cross(saved[1]),studio=full&&!mixed&&reveal
  const frame=(i:number)=>`<div role="img" aria-label="${label(0,saved[i])} · ${label(1,saved[i])} · ${label(2,saved[i])}" class="preview" data-index="${i}"></div>`
  const diff=full?total(saved[1])-total(saved[0]):0
- return `<main class="compare"><div class="row"><h1>${names()[3]}</h1>${full?button('mix',t('Build a copy','تجربة نسخة')+arrow,false,'primary'):button('save',saved.length?(encode(saved[0])===encode(ids)?t('Copy A to B','نسخ A إلى B'):t('Save as B','حفظ في B')):t('Save as A','حفظ في A'),false,'primary')}</div>
+ return `<main class="compare"><button class="decLink" data-do="go6">${t('Check budget & trip','فحص الميزانية والرحلة')} ↗</button><div class="row"><h1>${names()[3]}</h1>${full?button('mix',t('Build a copy','تجربة نسخة')+arrow,false,'primary'):button('save',saved.length?(encode(saved[0])===encode(ids)?t('Copy A to B','نسخ A إلى B'):t('Save as B','حفظ في B')):t('Save as A','حفظ في A'),false,'primary')}</div>
  ${full?`<div class="modes" style="flex-wrap:wrap">${button('board',t('Photo comparison','لوحة المقارنة')+arrow,false,'toggle')}${button('save',t('Save current','حفظ الحالية'))}${mixed?'<span>'+t('Two body styles · side by side','هيكلان مختلفان · عرض متجاور')+'</span>':button('mode',studio?t('Side by side','جنبًا إلى جنب'):t('Studio mode','وضع الاستوديو'),false,'toggle')}${button('swap',t('⇄ Swap A / B','⇄ تبديل النسختين'))}</div>`:''}
  ${!saved.length?compareStart():controls()}
  ${studio?`<section class="wipe" dir="ltr" style="--cut:${split}%">
@@ -251,6 +251,7 @@ function paintPair(){
  })
 }
 let nextFocus=""
+let getDecisionView:(()=>import('./decision').DecisionView)|undefined
 function render(){
  cancelAnimationFrame(frame)
  const focus=(document.activeElement as HTMLElement)?.dataset.do
@@ -258,11 +259,11 @@ function render(){
  remember()
  document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr'
  document.body.className=night?'dark':''
- document.title='VÉLOCE / '+names()[p]
+ document.title='VÉLOCE / '+(names()[p]??t('Decision','القرار'))
  root.innerHTML=`<header><a class="logo" href="${link(0)}" dir="ltr">${wordmark()}</a><nav>${names().map((s,i)=>`<a href="${link(i)}" class="${p===i?'active':''}">${s}</a>`).join('')}</nav>${button('lang',ar?'EN':'العربية')}</header>
  ${notice?'<div class="notice" role="status">'+notice+button('close','×')+'</div>':''}
  ${fleet.warning()?'<p role="alert" class="caption">'+fleet.warning()+'</p>':''}
- ${p===5?fleet.html():p===3?compare():p===0?`<main class="home"><div class="models">${button('model0',drawing(initial,1.57,night,false,'m0')+'<bdi>V01</bdi> '+t('Coupé','كوبيه'),!cross(ids))}${button('model1',drawing(crossDefault,1.57,night,false,'m1')+'<bdi>V02</bdi> '+t('Crossover','كروس أوفر'),cross(ids))}</div><div class="title"><div><small>${cross(ids)?t('Electric crossover / Concept','كروس أوفر كهربائية / تصورية'):t('Electric coupé  /  Concept','كوبيه كهربائية  /  تصورية')}</small><h1 dir="ltr">${label(0)}</h1><bdi class="heroPrice">${money(total(ids))}</bdi></div>${button('go2',t('Configure yours','خصّص سيارتك')+arrow,false,'primary')}</div>${scene()}
+ ${p>=6?'<main class="dv"></main>':p===5?fleet.html():p===3?compare():p===0?`<main class="home"><div class="models">${button('model0',drawing(initial,1.57,night,false,'m0')+'<bdi>V01</bdi> '+t('Coupé','كوبيه'),!cross(ids))}${button('model1',drawing(crossDefault,1.57,night,false,'m1')+'<bdi>V02</bdi> '+t('Crossover','كروس أوفر'),cross(ids))}</div><div class="title"><div><small>${cross(ids)?t('Electric crossover / Concept','كروس أوفر كهربائية / تصورية'):t('Electric coupé  /  Concept','كوبيه كهربائية  /  تصورية')}</small><h1 dir="ltr">${label(0)}</h1><bdi class="heroPrice">${money(total(ids))}</bdi></div>${button('go2',t('Configure yours','خصّص سيارتك')+arrow,false,'primary')}</div>${scene()}
  <footer>${[[specs(ids)[0],t('kW','ك.و'),t('Peak power','القدرة القصوى')],[specs(ids)[1],t('s','ث'),t('0–100 km/h','٠–١٠٠ كم/س')],[specs(ids)[2],t('km','كم'),t('Range','المدى')]].map(([n,u,s])=>'<div><bdi>'+Number(n).toLocaleString(ar?'ar-SA':'en')+' <sub>'+u+'</sub></bdi><small>'+s+'</small></div>').join('')}${button('go1',t('Explore design','استكشف التصميم')+arrow)}</footer></main>`:
  `<main class="split">${scene()}<aside>${p===2||p===4?priceBar(p===4):''}${p===2?panel():p===1?`<h1>${names()[1]}</h1>${features().map(([s,d],i)=>button('feature'+i,'0'+(i+1)+' / '+s,feature===i,'option')+(i===feature?'<p>'+d+'</p>':'')).join('')}${button('go2',names()[2]+arrow,false,'primary')}`:`
  <div class="row costReview"><h1>${names()[4]}</h1><div>${button('undo',t('Undo','تراجع'),false,'',!past.length)}${button('redo',t('Redo','إعادة'),false,'',!future.length)}</div></div>
@@ -270,6 +271,14 @@ function render(){
  ${button('export',draw?t('Save PNG','حفظ PNG'):t('Download SVG','تنزيل SVG'))}${button('print',t('Print','طباعة'))}
  <div>${button('go2',t('Edit','تعديل'))}${button('save',t('Add to A/B','أضف للمقارنة'))}${button('go3',names()[3])}</div>${garageTools()}`}</aside></main>`}
  <div class="legal">${t('VÉLOCE / Concept demo · All specifications and prices are illustrative.','VÉLOCE / عرض تجريبي · جميع المواصفات والأسعار تصورية.')}</div>`
+ if(p>=6){
+ const host=root.querySelector<HTMLElement>('.dv')!
+ import('./decision').then(({decision})=>{
+ if(host.isConnected)getDecisionView=decision(host,p,ar,night,fleet.records(),saved,link,getDecisionView?.())
+ }).catch(()=>{host.textContent=t('Unable to load. Refresh to retry.','تعذر التحميل. أعد تحديث الصفحة.')})
+ return
+ }
+ getDecisionView=undefined
  const revealLight=document.querySelector<HTMLInputElement>('.divider input')
  if(revealLight){
  const surface=revealLight.parentElement!
@@ -443,6 +452,10 @@ document.onclick=async e=>{
  if(a==='swap'){saved.reverse();selectedNames.reverse();persist();if(!notice)notice=t('Versions A and B swapped','تبدّل ترتيب النسختين')}
  if(a==='lang')ar=!ar
  if(a==='night')night=!night
+ if(a==='go6'){
+ const selected=page()===5?fleet.selected().map(i=>fleet.get(i)):saved
+ if(selected.length===2)try{sessionStorage.setItem('veloce-choice-pair',JSON.stringify(selected.map(encode)))}catch{}
+ }
  if(a.startsWith('go'))go(j)
  if(a.startsWith('feature')){feature=j;inside=false;render();return rotate([.48,1.57,2.24][j])}
  if(a.startsWith('angle')){
@@ -512,7 +525,7 @@ function entrance(){
 }
 async function init(){try{draw=(await import('./model')).studio(canvas);failed=false;render();entrance()}catch{failed=true;draw=undefined;render()}}
 canvas.addEventListener('webglcontextlost',()=>{failed=true;draw=undefined;render()})
-render();init()
+render();if(page()<6)init()
 
 // @ts-ignore The browser tsconfig uses extensionless imports, Vite resolves the shared .ts entry.
 import {mountCloud} from './cloud/client.ts'

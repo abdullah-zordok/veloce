@@ -2,8 +2,13 @@ import {chromium} from 'playwright-core'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-const base='http://127.0.0.1:14716',errors=[]
-const server=await preview({preview:{host:'127.0.0.1',port:14716,strictPort:true}})
+import {checkDecision} from './decision.mjs'
+import {mkdirSync} from 'node:fs'
+const evidence=(process.env.VELOCE_QA_DIR||'qa/round5')+'/'
+mkdirSync(evidence,{recursive:true})
+const port=Number(process.env.VELOCE_QA_PORT||14716)
+const base='http://127.0.0.1:'+port,errors=[]
+const server=await preview({preview:{host:'127.0.0.1',port,strictPort:true}})
 let browser
 try{
  browser=await chromium.launch({executablePath:existsSync(chromium.executablePath())?chromium.executablePath():process.env.LOCALAPPDATA+'/ms-playwright/chromium-1248/chrome-win64/chrome.exe',args:['--enable-unsafe-swiftshader']})
@@ -24,7 +29,7 @@ try{
  await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(200)
  await get('.trip').evaluate((el,end)=>el.scrollTop=end==='map'?el.querySelector('.landscape').offsetTop-8:end?el.scrollHeight:0,atEnd)
  await p.waitForTimeout(150)
- await p.screenshot({path:'qa/round5/'+name+'.png'})
+ await p.screenshot({path:evidence+name+'.png'})
  assert(await p.evaluate(()=>{const c=document.querySelector('.landscape canvas');return Math.abs(c.width/Math.min(2,devicePixelRatio)-c.clientWidth)<2}),name+' canvas scale')
  assert(await p.evaluate(()=>[document.documentElement,document.querySelector('.trip')].every(el=>el.scrollWidth<=el.clientWidth+1)),name)
  console.log(name)
@@ -70,9 +75,10 @@ try{
  await q.goto(base+'/garage');await q.evaluate(()=>localStorage.setItem('veloce-route-1','broken'))
  await q.locator('[data-do=g-range]').click();await q.locator('.metrics svg').first().waitFor()
  assert.match(await q.locator('.routeMessage').innerText(),/Unreadable/)
- await q.screenshot({path:'qa/round5/fallback.png'})
+ await q.screenshot({path:evidence+'fallback.png'})
  await q.keyboard.press('Escape')
  await q.evaluate(()=>localStorage.setItem('veloce-route-1',JSON.stringify({version:1,pair:['demo2','g:Removed'],settings:{route:2,distance:430,start:60,reserve:12}})))
  await q.locator('[data-do=g-range]').click();assert.match(await q.locator('.routeMessage').innerText(),/missing/)
- assert.deepEqual(errors,[]);console.log('TRIP OK')
+ await checkDecision(browser,base,'trip')
+assert.deepEqual(errors,[]);console.log('TRIP OK')
 }finally{await browser?.close();await server.close()}

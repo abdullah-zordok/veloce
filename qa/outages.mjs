@@ -2,8 +2,13 @@ import {chromium} from 'playwright-core'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-const base='http://127.0.0.1:14716',errors=[]
-const server=await preview({preview:{host:'127.0.0.1',port:14716,strictPort:true}})
+import {checkDecision} from './decision.mjs'
+import {mkdirSync} from 'node:fs'
+const evidence=(process.env.VELOCE_QA_DIR||'qa/round11')+'/'
+mkdirSync(evidence,{recursive:true})
+const port=Number(process.env.VELOCE_QA_PORT||14716)
+const base='http://127.0.0.1:'+port,errors=[]
+const server=await preview({preview:{host:'127.0.0.1',port,strictPort:true}})
 let browser
 try{
  browser=await chromium.launch({executablePath:existsSync(chromium.executablePath())?chromium.executablePath():process.env.LOCALAPPDATA+'/ms-playwright/chromium-1248/chrome-win64/chrome.exe',args:['--enable-unsafe-swiftshader']})
@@ -25,7 +30,7 @@ try{
  await p.evaluate(()=>document.fonts.ready)
  await get('.trip').evaluate((el,s)=>el.scrollTop=el.querySelector(s).getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop-10,at)
  await p.waitForTimeout(250)
- await p.screenshot({path:'qa/round11/'+name+'.png'})
+ await p.screenshot({path:evidence+name+'.png'})
  assert(await get('.trip').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
  }
  await p.goto(base);await get('#stage canvas').waitFor()
@@ -94,5 +99,6 @@ if(!edge){
  assert.equal(await p.evaluate(()=>localStorage['veloce-garage-v1']),car)
  console.log('legacy, new garage build, reserve and fallback OK')
 }
+await checkDecision(browser,base,'outages')
 assert.deepEqual(errors,[]);console.log('OK')
 }finally{await browser?.close();await server.close()}

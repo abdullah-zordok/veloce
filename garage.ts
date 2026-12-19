@@ -78,7 +78,7 @@ export function garage(t:Translate,money:(n:number)=>string,legacy:string[][],di
  html(){
  return `<main class="garage"><div class="row"><h1>${t('My garage','جراجي')}</h1><div>${btn('import',t('Import JSON','استيراد ملف'))}<input hidden id="upload" type="file" accept=".json,application/json">${btn('new',t('Save current','حفظ الحالية'),'primary')}</div></div>
  <p>${t('Stored in this browser. Select two builds to compare.','النسخ محفوظة في هذا المتصفح. اختر نسختين للمقارنة.')}</p>
- <div class="routeEntry">${btn('range',t('Compare trip range ↗','قارن مدى الرحلة ↗'),'toggle')}${btn('cargo',t('Test luggage fit ↗','اختبار الأمتعة ↗'),'toggle')}</div>
+ <div class="routeEntry"><button class="decLink" data-do="go6">${t('Check budget & trip','فحص الميزانية والرحلة')} ↗</button>${btn('range',t('Compare trip range ↗','قارن مدى الرحلة ↗'),'toggle')}${btn('cargo',t('Test luggage fit ↗','اختبار الأمتعة ↗'),'toggle')}</div>
  ${cars.length?'<div class="actions"><button class="toggle" data-do="g-compare" '+(picked.length===2?'':'disabled')+'>'+t('Compare','قارن')+' <bdi>'+picked.length+' / 2</bdi></button></div>':'<h2>'+t('No saved builds yet','لا توجد نسخ محفوظة بعد')+'</h2><button data-do="go0">'+t('Visit showroom','زيارة المعرض')+' ↗</button>'}
  ${cars.map((car,i)=>{
  const ids=api.get(i),spec=items(ids),chosen=picked.indexOf(i)
