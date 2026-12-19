@@ -2,14 +2,15 @@ import '@fontsource/barlow-condensed/latin-700-italic.css'
 import '@fontsource/cairo/arabic-600.css'
 import './style.css'
 import './mix.css'
+// Some tool styles also apply to the showroom. Keep their original cascade.
+import './cargo.css'
+import './trip.css'
+import './budget.css'
+import './photos.css'
+import './pair-board.css'
 import {fields,transfer} from './domain'
 import {downloadCard} from './card'
-import {cargo} from './cargo'
 import {wordmark} from './brand'
-import {trip} from './trip'
-import {budget} from './budget'
-import {pairBoard} from './pair-board'
-import {photos} from './photos'
 import {garage} from './garage'
 import {cross,crossDefault,catalogue,specs,initial,items,select,total,parse,encode} from './domain'
 import {artwork,artName,inks,motifs,plain,decorate} from './domain'
@@ -362,16 +363,28 @@ function exportCard(){
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="650"><rect width="100%" height="100%" fill="${night?'#18212a':'#f4f7f9'}"/><g fill="${night?'white':'black'}" font-family="Arial" text-anchor="middle" font-size="22"><text x="400" y="52">VÉLOCE / ${label(0)} · ${t('Concept','تصوري')}</text>${drawing(ids,angle,night,inside,'v',detail).replace('<svg ','<svg y="65" height="350" ')}${[label(1)+' / '+label(2),label(3)+' / '+label(4),money(total(ids))].map((x,i)=>'<text x="400" y="'+(465+i*55)+'">'+x+'</text>').join('')}</g></svg>`
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download=(cross(ids)?'V02':'V01')+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
+// A later action or navigation cancels a pending dialog on slow connections.
+let actionId=0
 document.onclick=async e=>{
+ const current=++actionId
+ async function openTool<T>(module:Promise<T>,open:(tool:T)=>void){
+ let tool:T
+ try{tool=await module}
+ catch{
+ if(current===actionId)modal(t('Could not load tool','تعذر تحميل الأداة'),t('Check your connection and try again.','تحقق من الاتصال ثم أعد المحاولة.'))
+ return
+ }
+ if(current===actionId)open(tool)
+ }
  const b=(e.target as Element).closest('button'),a=b?.dataset.do;if(!a)return
  if(a.startsWith('angle')&&+a.slice(-1)>=3)before=false
  const j=Number(a.slice(-1));notice='';cancelAnimationFrame(frame)
  if(a==='budget'){
  const start=encode(ids)
- return budget(ids,ar,night,canvas,draw,next=>{
+ return openTool(import('./budget'),({budget})=>budget(ids,ar,night,canvas,draw,next=>{
  if(next&&encode(ids)===start){change(next);before=false;sync();render()}
  else paint()
- })
+ }))
  }
  if(a==='board'){
  const records=fleet.records()
@@ -379,7 +392,7 @@ document.onclick=async e=>{
  const candidates=records.filter(v=>v.build===encode(ids))
  return candidates.find(v=>v.name===selectedNames[i])?.name??(candidates.length===1?candidates[0].name:'')
  })
- return pairBoard(saved,names,ar,canvas,draw)
+ return openTool(import('./pair-board'),({pairBoard})=>pairBoard(saved,names,ar,canvas,draw))
  }
  if(a.startsWith('mix'))return mixAction(a,j)
  if(a.startsWith('model')){
@@ -393,11 +406,11 @@ document.onclick=async e=>{
  fleet.clear();ids=fleet.edit(i);past=[];future=[]
  go(2);step=3;inside=detail=lamps=true;night=true;sync();render();return
  }
- if(what==='cargo')return cargo(ar,+cross(ids))
- if(what==='range')return trip(fleet.records(),fleet.selected(),ar,canvas,draw,(index,x)=>{
+ if(what==='cargo')return openTool(import('./cargo'),({cargo})=>cargo(ar,+cross(ids)))
+ if(what==='range')return openTool(import('./trip'),({trip})=>trip(fleet.records(),fleet.selected(),ar,canvas,draw,(index,x)=>{
  fleet.clear();change(index<0?x:fleet.edit(index));step=0;inside=detail=false;go(2);sync();render()
- },value=>{ar=value;sync();render()})
- if(what==='photo')return photos(fleet.photo(i),ar,canvas,()=>draw,shot=>fleet.setPhoto(i,shot))
+ },value=>{ar=value;sync();render()}))
+ if(what==='photo')return openTool(import('./photos'),({photos})=>photos(fleet.photo(i),ar,canvas,()=>draw,shot=>fleet.setPhoto(i,shot)))
  if(what==='new')return fleet.open(ids)
  if(what==='update')return fleet.update(ids)
  if(what==='import'){
@@ -512,7 +525,7 @@ document.onclick=async e=>{
  }
  sync();render()
 }
-window.onpopstate=()=>{dialog.close();read();resume();render()}
+window.onpopstate=()=>{actionId++;dialog.close();read();resume();render()}
 function alignPriceBar(){
  const studio=document.querySelector<HTMLElement>('.split .studio')
  const aside=document.querySelector<HTMLElement>('.split aside:has(>.buildPrice)')
@@ -523,9 +536,18 @@ function entrance(){
  if(page()!==0||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  document.querySelector('#stage')?.animate([{opacity:.34,transform:'scale(.961) translateY(5px)'},{opacity:1,transform:'none'}],{duration:510,easing:'cubic-bezier(.18,.71,.2,1)'})
 }
-async function init(){try{draw=(await import('./model')).studio(canvas);failed=false;render();entrance()}catch{failed=true;draw=undefined;render()}}
+async function init(){
+ try{
+ const {studio}=await import('./model')
+ draw=studio(canvas)
+ failed=false
+ render()
+ entrance()
+ }catch{failed=true;draw=undefined;render()}
+}
 canvas.addEventListener('webglcontextlost',()=>{failed=true;draw=undefined;render()})
-render();if(page()<6)init()
+if(page()<6)init()
+render()
 
 // @ts-ignore The browser tsconfig uses extensionless imports, Vite resolves the shared .ts entry.
 import {mountCloud} from './cloud/client.ts'
